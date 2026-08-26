@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens ported from the legacy TypeGenius index.html <style> block,
+ * so the visual identity carries over into the rebuild. Theme switching is
+ * driven by a `data-theme` attribute on <html> (see components/layout/theme-provider.tsx)
+ * rather than only `prefers-color-scheme`, since the app has an explicit
+ * user-facing light/dark toggle.
+ */
+:root {
+  --bg: #f5f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --brand: #2563eb;
+  --brand2: #1d4ed8;
+  --soft: #eff6ff;
+  --good: #16a34a;
+  --bad: #dc2626;
+  --gold: #b4822d;
+  --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+
+  /* Poppins is loaded via a <link> tag in app/layout.tsx (not next/font/google,
+     which needs build-time network access we can't rely on everywhere) — the
+     system stack after it is the fallback while Poppins loads or if it fails. */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing scale — use these instead of one-off pixel values so every page
+     shares the same rhythm. Section gaps intentionally get much bigger than
+     component gaps: that's what makes a page feel composed instead of cramped. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --card: #101b30;
+  --text: #e6ecf7;
+  --muted: #93a3bd;
+  --line: #22314d;
+  --soft: #16233f;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Settings page toggle: stronger borders and darker muted text for anyone
+   who wants sharper contrast than the default palette. */
+[data-contrast="high"] {
+  --line: #64748b;
+  --muted: #334155;
+  --shadow: 0 14px 40px rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="dark"][data-contrast="high"] {
+  --line: #5b6f95;
+  --muted: #cbd5e1;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 40px);
+}
+
+/* Vertical rhythm for stacked landing-page sections — this is the fix for
+   "everything feels cramped": major sections get real breathing room,
+   components inside a section keep the tighter --space-4/5 gaps. */
+.section {
+  padding-block: var(--space-8);
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 7px 25px rgba(15, 23, 42, 0.04);
+}
+
+.eyebrow {
+  display: inline-flex;
+  background: var(--soft);
+  color: var(--brand);
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--soft);
+  color: var(--brand);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    transform 0.05s ease;
+}
+
+.btn:hover {
+  border-color: var(--brand);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand2);
+  border-color: var(--brand2);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sub {
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
