@@ -26,7 +26,8 @@
      system stack after it is the fallback while Poppins loads or if it fails. */
   --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
   /* Spacing scale — use these instead of one-off pixel values so every page
      shares the same rhythm. Section gaps intentionally get much bigger than
@@ -201,4 +202,144 @@ h4 {
 
 .mono {
   font-family: var(--font-mono);
+}
+
+/* ─── Home page (hp-) ────────────────────────────────────────────────────
+   The home page is a self-contained, always-dark, high-motion landing
+   experience — deliberately its own visual system (fixed dark palette,
+   glass/glow effects) rather than following the light/dark toggle the rest
+   of the app uses. Everything below is scoped with an hp- prefix so it
+   can never collide with the shared .card/.btn/.pill system used on every
+   other page. */
+
+.hp-root {
+  background: #0b1220;
+  color: #e2e8f0;
+  overflow-x: hidden;
+}
+
+@keyframes hp-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes hp-float-up {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+  100% { transform: translateY(-120px) rotate(15deg); opacity: 0; }
+}
+@keyframes hp-pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6), 0 0 80px rgba(34, 211, 238, 0.2); }
+}
+@keyframes hp-slide-up {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hp-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes hp-tilt {
+  0%, 100% { transform: rotateX(8deg) rotateY(-12deg) rotateZ(-2deg); }
+  50% { transform: rotateX(10deg) rotateY(-8deg) rotateZ(-1deg); }
+}
+@keyframes hp-falling-letter {
+  0% { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(120px); opacity: 0; }
+}
+@keyframes hp-word-flash {
+  0%, 100% { opacity: 0.4; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes hp-radar-ping {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.hp-caret-blink { animation: hp-blink 1s step-end infinite; }
+.hp-pulse-glow { animation: hp-pulse-glow 2s ease-in-out infinite; }
+.hp-tilt-anim { animation: hp-tilt 4s ease-in-out infinite; transform-style: preserve-3d; }
+.hp-slide-up-anim { animation: hp-slide-up 0.6s ease-out both; }
+
+.hp-glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hp-glass-strong {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hp-text-gradient {
+  background: linear-gradient(135deg, #2563eb, #7c3aed, #22d3ee);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: hp-shimmer 4s linear infinite;
+}
+.hp-text-gradient-gold {
+  background: linear-gradient(135deg, #b4822d, #f0c060, #b4822d);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: hp-shimmer 3s linear infinite;
+}
+
+.hp-hero-bg {
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37, 99, 235, 0.25) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 80% 20%, rgba(124, 58, 237, 0.2) 0%, transparent 50%),
+              radial-gradient(ellipse 40% 60% at 20% 80%, rgba(34, 211, 238, 0.1) 0%, transparent 50%),
+              #0b1220;
+}
+
+.hp-btn-primary {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+}
+.hp-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.hp-btn-primary:hover::after { opacity: 1; }
+.hp-btn-primary:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 30px rgba(37, 99, 235, 0.5), 0 0 60px rgba(124, 58, 237, 0.3);
+}
+.hp-btn-primary:active { transform: translateY(0) scale(0.98); }
+
+.hp-card-hover { transition: all 0.3s ease; }
+.hp-card-hover:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: rgba(34, 211, 238, 0.4) !important;
+  box-shadow: 0 20px 60px rgba(34, 211, 238, 0.15), 0 0 40px rgba(34, 211, 238, 0.1);
+}
+
+.hp-floating-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (max-width: 720px) {
+  .hp-floating-widget { display: none; }
+  .hp-nav-links { display: none !important; }
+  .hp-cert-grid { grid-template-columns: 1fr !important; }
 }

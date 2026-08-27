@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             pages/_document.js), so this is exactly the recommended place. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
         {/* Runs before hydration to avoid a light->dark theme flash. */}
