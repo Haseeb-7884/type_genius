@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactElement } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGame } from "@/lib/games/catalog";
@@ -8,7 +7,7 @@ import { LetterRain } from "@/components/games/letter-rain";
 import { MathSprint } from "@/components/games/math-sprint";
 import { MemoryMatrix } from "@/components/games/memory-matrix";
 
-const GAME_COMPONENTS: Record<string, () => ReactElement> = {
+const GAME_COMPONENTS: Record<string, () => React.ReactElement> = {
   "word-rush": WordRush,
   "letter-rain": LetterRain,
   "math-sprint": MathSprint,
