@@ -4,9 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav";
 import { ThemeToggle } from "./theme-toggle";
+import { AccountMenu } from "./account-menu";
 
-// Sign-in (Supabase Auth + Google) is deferred to a later phase — see
-// docs/PROJECT_PLAN.md. This header is intentionally auth-free for now.
 export function Header() {
   // The home page ("/") is its own self-contained dark landing experience
   // with its own sticky nav baked in (see components/home/home-client.tsx),
@@ -90,7 +89,23 @@ export function Header() {
           ))}
         </nav>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* The dashboard shell (app/dashboard/**) renders its own topbar with
+              no Header at all, so this is the only way back once a sidebar
+              link (or any other in-page link) takes someone out of it onto a
+              plain (site) page — mirrors the dashboard sidebar's own
+              "Back to site" link, just pointed the other direction. Kept
+              separate from the horizontally-scrolling NAV_ITEMS list above so
+              it's never scrolled out of view. */}
+          <Link
+            href="/dashboard"
+            className="btn"
+            style={{ fontSize: 13, padding: "8px 12px", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}
+            title="Back to your dashboard"
+          >
+            <span aria-hidden>📊</span> Dashboard
+          </Link>
+          <AccountMenu />
           <ThemeToggle />
         </div>
       </div>

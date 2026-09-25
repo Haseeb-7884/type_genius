@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "@/components/layout/theme-provider";
 import { getSettings, updateSettings } from "@/lib/storage/settings";
+import { AccountSection } from "./account-section";
 import type { AppSettings } from "@/lib/types";
 
 const FONT_SIZES = [16, 18, 20, 24, 28];
@@ -31,6 +32,8 @@ export function SettingsClient() {
       </p>
 
       <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
+        <AccountSection />
+
         <Row title="Theme" desc="Light or dark appearance.">
           <div style={{ display: "flex", gap: 6 }}>
             <button className={theme === "light" ? "btn btn-primary" : "btn"} onClick={() => setTheme("light")}>

@@ -1,5 +1,6 @@
 // Shared domain types for TypeGenius. These mirror the Supabase schema in
-// supabase/migrations/0001_init.sql — keep the two in sync.
+// supabase/migrations/0001_init.sql, 0002_profile_typing_hints.sql and
+// 0003_admin_role.sql — keep these in sync on every future migration.
 
 export type TestMode = "text" | "words";
 
@@ -16,6 +17,8 @@ export interface TestResult {
   createdAt?: string;
 }
 
+export type UserRole = "user" | "admin";
+
 export interface Profile {
   id: string;
   displayName: string | null;
@@ -23,10 +26,16 @@ export interface Profile {
   theme: "light" | "dark";
   highContrast: boolean;
   fontSize: number;
+  typingHints: boolean;
   soundEnabled: boolean;
   streakCount: number;
   xp: number;
   lastPracticedAt: string | null;
+  /** 0003_admin_role.sql. Locked down at the DB level (column-level grant)
+   * so it can only ever be changed server-side — see that migration's
+   * comment. Not synced through lib/supabase/sync.ts like the rest of the
+   * profile: it's read-only from the client's point of view. */
+  role: UserRole;
 }
 
 export interface CustomTest {
@@ -48,6 +57,10 @@ export interface Certificate {
   durationSeconds: number;
   mode: TestMode;
   certificateCode: string;
+  /** The name typed in at issue time (0002 migration). Guest-only
+   * certificates issued before this column existed fall back to the local
+   * `tg_guest_certificate_names_v1` map — see lib/storage/certificates.ts. */
+  holderName?: string | null;
   issuedAt?: string;
 }
 

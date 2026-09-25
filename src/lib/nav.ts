@@ -17,7 +17,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/benchmark", label: "Benchmark", phase: 2 },
   { href: "/games", label: "Games", phase: 3 },
   { href: "/custom", label: "Custom Tests", phase: 2 },
-  { href: "/dashboard", label: "Dashboard", phase: 2 },
   { href: "/leaderboard", label: "Leaderboard", phase: 3 },
   { href: "/certificates", label: "Certificates", phase: 3 },
   { href: "/history", label: "History", phase: 2 },

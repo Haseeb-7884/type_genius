@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { CERTIFICATE_WPM_THRESHOLD, type TestResult } from "@/lib/types";
+import { useDashboardBase } from "@/lib/dashboard-base";
 
 interface Props {
   result: TestResult;
@@ -8,6 +11,7 @@ interface Props {
 }
 
 export function ResultCard({ result, saveStatus, onRestart }: Props) {
+  const base = useDashboardBase();
   const eligible = result.wpm >= CERTIFICATE_WPM_THRESHOLD;
 
   return (
@@ -38,13 +42,13 @@ export function ResultCard({ result, saveStatus, onRestart }: Props) {
       </div>
 
       {eligible ? (
-        <div
+        <Link
           className="pill"
+          href={`${base}/certificates`}
           style={{ marginBottom: 18, display: "inline-flex" }}
         >
-          🎓 Certificate eligible ({CERTIFICATE_WPM_THRESHOLD}+ WPM) — issuing
-          arrives in Phase 3
-        </div>
+          🎓 Certificate eligible ({CERTIFICATE_WPM_THRESHOLD}+ WPM) — generate it →
+        </Link>
       ) : (
         <p className="sub" style={{ marginBottom: 18 }}>
           Reach {CERTIFICATE_WPM_THRESHOLD}+ WPM to unlock certificate
@@ -55,7 +59,7 @@ export function ResultCard({ result, saveStatus, onRestart }: Props) {
       <p className="sub" style={{ fontSize: 12, marginBottom: 18 }}>
         {saveStatus === "saving" && "Saving your result…"}
         {saveStatus === "saved" &&
-          "✓ Saved on this device. Accounts and cross-device sync arrive in a later phase."}
+          "✓ Saved on this device — and synced to your account if you're signed in."}
       </p>
 
       <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>

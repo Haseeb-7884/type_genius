@@ -16,7 +16,7 @@ const SPAWN_MS = 900;
 const SPEED_PER_TICK = 1.6;
 const START_LIVES = 3;
 
-export function LetterRain() {
+export function LetterRain({ level = 1 }: { level?: number }) {
   const dropsRef = useRef<Drop[]>([]);
   const livesRef = useRef(START_LIVES);
   const scoreRef = useRef(0);
@@ -34,8 +34,8 @@ export function LetterRain() {
   const endGame = useCallback(() => {
     setRunning(false);
     setGameOver(true);
-    setBest(recordGameResult("letter-rain", scoreRef.current).bestScore);
-  }, []);
+    setBest(recordGameResult("letter-rain", scoreRef.current, level).bestScore);
+  }, [level]);
 
   useGameLoop({
     running,

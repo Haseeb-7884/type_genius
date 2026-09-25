@@ -1,15 +1,89 @@
-# TypeGenius Rebuild — Requirements & Phase Plan
+# TypeGenius — Requirements, Status & Roadmap
 
-Generated: 2026-08-22
-Source: full audit of the legacy `type_genius` codebase (single-file `index.html` + orphaned `app.js`/`core_check.js` + `typegenius-auth.js` + changelog/audit history).
+Source: full audit of the legacy `type_genius` codebase (single-file
+`index.html` + orphaned `app.js`/`core_check.js` + `typegenius-auth.js` +
+changelog/audit history), plus the client-facing feature roadmap agreed for
+the international rebuild.
 
 ## 0. Why this rebuild exists
 
-The current app is a single ~190KB `index.html` with all CSS and all JavaScript inline, a hand-rolled hash router, global mutable state, and every "page" as a string-returning function injected via `innerHTML`. Two files (`app.js`, `core_check.js`) are orphaned copies of the same logic that have already drifted out of sync with the live inline code. There is no build tooling, no component boundaries, no real backend — Firebase is configured with placeholder credentials and the leaderboard is hardcoded mock data. This rebuild moves the app to **Next.js (App Router, TypeScript)** with **Supabase (Postgres + Auth + RLS)** as the backend, replacing the monolith with a proper component/route structure and a real multi-user database.
+The original app was a single ~190KB `index.html` with all CSS and all
+JavaScript inline, a hand-rolled hash router, global mutable state, and
+every "page" as a string-returning function injected via `innerHTML`. Two
+files (`app.js`, `core_check.js`) were orphaned copies of the same logic
+that had already drifted out of sync with the live inline code. There was
+no build tooling, no component boundaries, no real backend — Firebase was
+configured with placeholder credentials and the leaderboard was hardcoded
+mock data. This rebuild moved the app to **Next.js (App Router, TypeScript)**
+with **Supabase (Postgres + Auth + RLS)** as the backend, replacing the
+monolith with a proper component/route structure and a real multi-user
+database, built to a standard that scales past a single-market audience.
 
-## 1. Functional requirements (parity target, sourced from the legacy app)
+## 1. Current status (accurate as of this rebuild)
 
-### 1.1 Typing Test Engine
+Every core feature listed in section 2 below is built and works fully
+signed out — nothing is a placeholder route. On top of that, **accounts now
+exist**: Supabase Auth (email/password) is wired end to end, and every
+guest data type syncs to the account in the background and merges back down
+on sign-in from a second device. Concretely, live today:
+
+- Typing Test Engine (Timed Text 30s–10min + Word Mode), Benchmark Mode,
+  Practice drills, structured Lessons, Custom Tests (full CRUD), Dashboard
+  (WPM trend, keyboard heatmap, streaks, XP, achievements, daily
+  challenge), Certificates (client-side PDF + code verification), History
+  (filter + CSV export), a personal Leaderboard, Settings, and 4 of the 21
+  catalogued arcade games (Word Rush, Letter Rain, Math Sprint, Memory
+  Matrix — the rest are honestly labeled "coming soon", never a dead link).
+- Accounts: email/password sign-up/sign-in, password reset, a session-
+  refresh proxy (`src/proxy.ts`), and an Account section on Settings.
+  Google sign-in is built (the button renders) but stays disabled until the
+  production domain is connected — Google OAuth needs a real redirect URI
+  registered first, which happens right after the domain purchase.
+- Sync: results, custom tests, certificates, game stats, and profile
+  settings all push to Supabase in the background when signed in and merge
+  back down on every sign-in, so a second device catches up automatically.
+  Certificates issued while signed in are verifiable by code from **any**
+  device, not just the one that issued them.
+- Account-Wide XP & Level System: a shared level table (`src/lib/xp`) plus
+  every scoring event — a completed typing test, an arcade game play —
+  routes through one central XP service instead of the dashboard computing
+  numbers ad hoc. Signed-in XP/streak live in `profiles.xp`/`streak_count`,
+  written only through two `security definer` Postgres functions
+  (`increment_profile_xp`, `record_practice_activity` —
+  `0005_xp_streak_functions.sql`) so a client can never inflate its own
+  total. The Dashboard shows a Level card (title + progress bar to the next
+  level) alongside the existing XP/streak stats; guests still get the same
+  numbers computed locally, same as before accounts existed.
+- User Dashboard shell: `/dashboard` is now a full app shell (sidebar +
+  topbar, `components/dashboard/user-shell.tsx`), the same pattern as the
+  `/admin` panel (`components/admin/admin-shell.tsx`) rather than another
+  page inside the marketing site's header/footer. The sidebar links to
+  every live feature (Typing Test, Practice, Lessons, Benchmark, Custom
+  Tests, History, Certificates, Leaderboard, Games, Settings) plus a
+  Roadmap page listing everything in section 5 below as non-clickable
+  "Soon" cards — the roadmap list itself now lives in one shared place
+  (`src/lib/roadmap.ts`) so `/admin/roadmap` and `/dashboard/roadmap` can
+  never show a different plan. It works fully signed out (guest mode is
+  never gated) and now the actual sign-in/sign-up/email-confirmation
+  destination for every non-admin account — previously they landed on the
+  homepage. The Overview page itself is the same Level/XP/streak/trend/
+  heatmap/achievements content the old `/dashboard` page had, just
+  reskinned onto the new shell's `ud-*` CSS classes
+  (`src/app/dashboard/dashboard.css`) instead of the marketing site's
+  card styles. UI-first: every linked page already fully works; only the
+  Roadmap page's cards are UI-only placeholders for what's not built yet.
+- What's explicitly *not* built yet: a real multi-student leaderboard (the
+  current Leaderboard only ranks your own runs), the Per-Game Level
+  Progression and Advanced Test Customization items below, 17 of the 21
+  arcade games, classroom/exam features, and everything else in the
+  roadmap below.
+
+Guest mode is the permanent default, not a temporary phase — signing in is
+strictly additive.
+
+## 2. Functional requirements (parity target, sourced from the legacy app)
+
+### 2.1 Typing Test Engine
 - Timed tests: 30 sec, 1, 2, 3, 5, 10 minute durations.
 - Word Mode (fixed word count instead of timer).
 - Live stats while typing: WPM, accuracy, net WPM, elapsed/remaining time.
@@ -18,102 +92,96 @@ The current app is a single ~190KB `index.html` with all CSS and all JavaScript 
 - Result screen: WPM, accuracy, net WPM, duration, error count, date.
 - Certificate eligibility check (>=40 WPM) surfaced immediately on the result screen.
 
-### 1.2 Benchmark Mode
+### 2.2 Benchmark Mode
 - Dedicated fixed 2-minute benchmark, tracked separately from regular test history for trend comparison.
 
-### 1.3 Custom Typing Tests
+### 2.3 Custom Typing Tests
 - Full CRUD: create, edit, delete, play a user's own practice texts (title + body, min length validation).
-- Persisted per-user (Supabase, replacing localStorage-only storage).
+- Persisted locally always; synced to Supabase per-user when signed in.
 
-### 1.4 Practice / Lessons
-- Structured practice drills separate from full tests (legacy "Practice" and "Lessons" nav items).
+### 2.4 Practice / Lessons
+- Structured practice drills separate from full tests, plus an ordered 8-lesson curriculum with completion tracking.
 
-### 1.5 Arcade Games
+### 2.5 Arcade Games
 Confirmed, actually-implemented engines (per `GAMES_AUDIT_v4.1.txt` — treat `GAMES_CATALOG.txt`'s 59-item list as an aspirational backlog, not a build target):
-Word Rush, Typing Grand Prix, Zombie Typist, Type Invaders, Word Snake, Typing Fishing, Memory Matrix, Math Sprint, Laser Precision, Word Bomb, Letter Rain, Word Defender, Typing Chef, Space Miner, Treasure Type, Code Breaker, Word Ninja, Typing Tower, Spell Duel, Typing Pong, Air Traffic (21 total).
-- Each game: its own scoring/lives/combo logic, category + difficulty + skill-focus metadata, per-user personal-best/play-count/last-score persistence, search + category filters in the arcade list, centralized timer/interval/listener cleanup on exit.
+Word Rush, Typing Grand Prix, Zombie Typist, Type Invaders, Word Snake, Typing Fishing, Memory Matrix, Math Sprint, Laser Precision, Word Bomb, Letter Rain, Word Defender, Typing Chef, Space Miner, Treasure Type, Code Breaker, Word Ninja, Typing Tower, Spell Duel, Typing Pong, Air Traffic (21 total; 4 built so far).
+- Each game: its own scoring/lives/combo logic, category + difficulty + skill-focus metadata, per-user personal-best/play-count/last-score persistence (synced when signed in), search + category filters in the arcade list, centralized timer/interval/listener cleanup on exit.
 
-### 1.6 Student Dashboard & Analytics
+### 2.6 Student Dashboard & Analytics
 - WPM trend over time (chart).
 - Keyboard error heatmap (which keys/letters cause the most mistakes).
 - Streaks (consecutive practice days), XP, achievements/milestones, daily challenge with completion state.
 
-### 1.7 Leaderboard
-- Real, multi-user ranked leaderboard (the legacy version is hardcoded mock data — this must become a genuine query across all users' best scores).
+### 2.7 Leaderboard
+- Real, multi-user ranked leaderboard — not yet built. The `leaderboard` SQL view (`supabase/migrations/0001_init.sql`) already exists for this; only the UI query is missing. Currently ranks only the signed-in user's own runs.
 
-### 1.8 Certificates
+### 2.8 Certificates
 - Threshold: 40+ WPM on a completed test unlocks eligibility.
-- Requires Google sign-in to issue.
-- One certificate per qualifying result (uniqueness constraint — legacy Firestore code faked this with a racy query-then-write; must be a real DB constraint this time).
-- Certificate record: name, email, wpm, accuracy, net, duration, mode, result date, issued date, certificate ID, threshold.
-- Client-side PDF generation (jsPDF or equivalent) matching the existing certificate design (navy/blue/gold, watermark, seal, signature lines).
-- Public certificate verification page (`/verify`) — look up a certificate by ID.
+- One certificate per qualifying result (real DB unique constraint on `(user_id, result_id)` — no racy query-then-write).
+- Certificate record: name, wpm, accuracy, net, duration, mode, result date, issued date, certificate code, threshold.
+- Client-side PDF generation (jsPDF) matching the certificate design (navy/blue/gold, watermark, seal, signature lines).
+- Public certificate verification page (`/verify`) — checks this device first, then Supabase by code for anything synced.
 
-### 1.9 History
+### 2.9 History
 - Full result history list, CSV export.
 
-### 1.10 Authentication
-- Google sign-in (moving from Firebase Auth to **Supabase Auth**, same Google OAuth provider).
-- Signed-out/guest mode still allows taking tests (local-only persistence, as today), with an upgrade path to save to an account.
+### 2.10 Authentication
+- Email/password via Supabase Auth — **live**.
+- Google sign-in — built, disabled pending the domain purchase (needs a real redirect URI in Google Cloud Console + Supabase Auth).
+- Signed-out/guest mode always available, with sign-in adding cross-device sync on top rather than gating anything.
 
-### 1.11 Settings
-- Light/dark theme, high-contrast mode, typing-text font-size control, typing-hints toggle, arcade sound toggle.
+### 2.11 Settings
+- Light/dark theme, high-contrast mode, typing-text font-size control, typing-hints toggle, arcade sound toggle — all synced to `profiles` when signed in.
 
-### 1.12 PWA
+### 2.12 PWA
 - Web app manifest, service worker for offline app-shell caching, installable.
 
-### 1.13 SEO
+### 2.13 SEO
 - Server-rendered landing page, FAQ page, meta tags, JSON-LD (`WebApplication` + `FAQPage`), canonical URLs, sitemap.
 
-### 1.14 Out of scope for parity (explicitly deferred)
-- The "adaptive learning path," "multilingual architecture," and "admin control center" mentioned in `VERSION_v4.0.txt` were never substantively implemented in the audited code — do not treat them as hard requirements; revisit only if requested after Phase 3.
+## 3. Non-functional / technical requirements
 
-## 2. Non-functional / technical requirements
-
-- **Framework:** Next.js (App Router) + TypeScript, replacing the hash router with real file-based routes.
-- **Backend/DB:** Supabase (Postgres), Row Level Security policies mirroring "users see only their own results/certificates; certificates and leaderboard are publicly readable."
-- **Styling:** Tailwind CSS, with the legacy app's CSS-variable design tokens (`--bg`, `--brand`, `--good`, `--bad`, etc.) ported over so the visual identity carries forward.
-- **State management:** React state/context/hooks per component tree — no single global mutable `window.state` object, no inline `onclick` string handlers.
-- **Code organization:** feature-based folders (`app/`, `components/`, `lib/supabase`, `hooks/`, `types/`), one concern per file — directly fixing the "three diverging copies of the same logic" problem found in the audit.
-- **Testing:** production build must pass (`next build`) as a hard gate at the end of every phase; Playwright smoke coverage added in Phase 3 to replace the old ad hoc `smoke.py`.
+- **Framework:** Next.js (App Router) + TypeScript.
+- **Backend/DB:** Supabase (Postgres), Row Level Security policies — users see only their own results/certificates/custom tests/game stats; certificates and (eventually) the leaderboard are publicly readable by design.
+- **Styling:** Tailwind CSS v4 alongside the legacy app's ported CSS-variable design tokens (`--bg`, `--brand`, `--good`, `--bad`, etc.) so the visual identity carries forward.
+- **State management:** React state/context/hooks per component tree — no global mutable state object, no inline `onclick` string handlers.
+- **Code organization:** feature-based folders (`app/`, `components/`, `lib/supabase`, `lib/storage`, `types.ts`) — one concern per file.
+- **Testing:** `next build` must pass as a hard gate at the end of every phase; Playwright smoke coverage is planned for Phase 3 below.
 - **Deployment target:** Vercel (native Next.js hosting) + Supabase cloud project.
 
-## 3. Data model (Supabase / Postgres)
+## 4. Data model (Supabase / Postgres)
 
-- `profiles` — id (auth uid), display_name, avatar_url, theme prefs, streak/xp counters.
-- `results` — id, user_id (nullable for guest/local-only), wpm, accuracy, net_wpm, duration, mode, error_map (jsonb), is_benchmark, created_at.
-- `custom_tests` — id, user_id, title, body, created_at, updated_at.
-- `certificates` — id, user_id, result_id, wpm, accuracy, net_wpm, duration, mode, issued_at, certificate_code, **unique constraint on (user_id, result_id)**.
-- `game_stats` — id, user_id, game_key, played_count, best_score, best_combo, total_score, last_score, updated_at, **unique constraint on (user_id, game_key)**.
-- Leaderboard is a query/view over `results` + `profiles` (top WPM per user), not a separate write path.
+Defined in `supabase/migrations/`, applied in order — never edit a migration once it's deployed; every schema change gets a new numbered file.
 
-## 4. Phase plan
+- **`0001_init.sql`** — `profiles`, `results`, `custom_tests`, `certificates`, `game_stats`, plus the `leaderboard` view and the `handle_new_user()` trigger that auto-creates a profile row on signup.
+- **`0002_profile_typing_hints.sql`** — adds `profiles.typing_hints` (missed in 0001) and `certificates.holder_name` (so a certificate issued on one device still shows the right name on another).
+- **`0003_admin_role.sql`** — adds `profiles.role`, locks it (and the column-level UPDATE grant on `profiles` generally) down to a fixed allowlist so a signed-in user can only ever update their own display/settings columns, never `role`/`xp`/`streak_count` directly.
+- **`0004_grants.sql`** — fixes missing base table-level GRANTs that RLS policies alone don't provide (`authenticated`/`anon` couldn't reach several tables at all until this ran).
+- **`0005_xp_streak_functions.sql`** — `increment_profile_xp()` and `record_practice_activity()`, the only sanctioned way to move `profiles.xp`/`streak_count`/`last_practiced_at` from client code (both `security definer`, both scoped to `auth.uid()` internally — see src/lib/xp for the formula/level table these numbers feed). **Not yet run in Supabase — run this one in the SQL Editor same as the others before the Account-Wide XP & Level System takes effect for signed-in users.**
 
-Three phases. Phase 3 completion = full parity rebuild done.
+`src/lib/types.ts` mirrors this schema in TypeScript — keep both in sync on every future migration.
 
-### Phase 1 — Foundation & Core Typing Test (THIS PHASE)
-- Next.js + TypeScript + Tailwind scaffold with the target folder structure.
-- Supabase project schema (SQL migration) + typed client (browser + server) written and ready, but **not wired into the app yet** — sign-in was explicitly deferred by the user to a later phase (folded into whichever phase picks it up next; update this doc when that's scheduled).
-- Global layout: header/nav (file-based routes replacing hash routes), footer, light/dark theme provider using the ported design tokens. No auth UI in the header for now.
-- Core typing test engine: all durations + word mode, live WPM/accuracy/net, result screen, results saved to localStorage (guest-only — no accounts yet).
-- SEO-ready home page (server component, metadata, JSON-LD).
-- Stub routes for every remaining nav item so navigation is complete and nothing 404s, each labeled with the phase that will implement it.
-- Gate: `next build` succeeds; sign-in works against a real (or documented placeholder) Supabase project; a full test run saves a result.
+## 5. Roadmap
 
-### Phase 2 — Practice Suite, Custom Tests, Dashboard & History
-- Practice / Lessons pages.
-- Benchmark mode (2-minute fixed test, tracked separately).
-- Custom tests full CRUD against Supabase.
-- Student dashboard: WPM trend chart, keyboard error heatmap, streaks/XP/achievements/daily challenge.
-- History page with CSV export.
-- Settings page: theme, high contrast, font size, hints, sound toggle — persisted to `profiles`.
-- Gate: a signed-in user can create/edit/delete a custom test, see their trend/heatmap update after tests, and export history to CSV.
+Five phases, ordered by dependency — later phases build on accounts and the shared progression system from Phase 1.
 
-### Phase 3 — Arcade Games, Leaderboard, Certificates, PWA & Launch
-- Port all 21 confirmed arcade games as isolated components sharing one game-loop hook (interval/timeout/listener cleanup pattern), with per-user stats in `game_stats`.
-- Real multi-user leaderboard query.
-- Certificate issuance flow against Supabase (DB-level uniqueness constraint), PDF generation, public `/verify` page.
-- PWA: manifest + service worker (offline app-shell caching), installable.
-- Final SEO pass (FAQ JSON-LD, sitemap.xml, robots.txt).
-- Playwright smoke suite covering test flow, one game, certificate issuance, and leaderboard load.
-- Gate: `next build` succeeds, smoke suite passes, deployed preview works end-to-end — this is the "done with the project" milestone.
+### Phase 1 — Foundation (in progress)
+Highest priority: every later phase depends on real accounts and a shared progression system existing first.
+1. **User Accounts & Cross-Device Sync — done except Google.** Email/password auth, session-refresh proxy, password reset, account settings, and background sync for every guest data type. Google sign-in activates once the domain is connected.
+2. **Account-Wide XP & Level System — built, pending one SQL migration.** `src/lib/xp` is now the single source of truth: a 20-level table (`levels.ts`) plus the shared XP formulas (`service.ts`) for both typing tests and arcade games. `lib/supabase/sync.ts`'s `pushResult()`/`pushGameStat()` are the only two places that actually award XP, via `increment_profile_xp()`/`record_practice_activity()` (`0005_xp_streak_functions.sql`) — nothing computes an XP number ad hoc anymore. The Dashboard shows a Level card (title, progress bar to the next level) driven by the authoritative `profiles.xp`/`streak_count` once signed in (`use-profile-xp.ts`), with a one-time backfill so pre-existing local guest history doesn't disappear on sign-up. **Run `0005_xp_streak_functions.sql` in the Supabase SQL Editor to activate this for signed-in users** — until then the RPC calls fail silently (fire-and-forget, so nothing breaks, XP just won't move).
+3. **Per-Game Level Progression — built, pending the same kind of migration as item 2.** `src/lib/games/levels.ts` sets one shared `GAME_LEVEL_COUNT` (10) for every implemented game. `components/games/game-level-map.tsx` is the level grid (locked/unlocked tiles); `components/games/game-with-levels.tsx` gates each game behind it — both dynamic game routes (`app/(site)/games/[key]`, `app/dashboard/games/[key]`) render through it instead of the game directly. Unlocking is completion-based, not score-gated (finishing a play at your current frontier level unlocks the next one, capped at 10) — deliberately uniform across four very different scoring systems rather than a hand-tuned pass bar per game; true difficulty scaling per level (speed/complexity ramping) is a fast-follow, not part of this pass. Progress is the same `game_stats` row as everything else (`unlocked_level` column, `0006_game_levels.sql`), synced the same way as `best_score`. **Run `0006_game_levels.sql` in the Supabase SQL Editor** (same place as `0005`) to activate cross-device sync for it — local guest progress works immediately either way.
+4. **Advanced Test Customization & Analytics** — partially built (mode/duration/word-count and the error heatmap already exist). Still needed: additional modes (quote, punctuation-numbers, fully custom text is already possible via Custom Tests), a personal-best history graph beyond the current trend line.
+
+### Phase 2 — Competitive Layer
+5. Live Multiplayer Typing Races. 6. Skill-Based Race Matchmaking (ELO-style). 7. Leaderboards — Global & Per-Country (the SQL view already exists; this is the UI + query). 8. Anti-Cheat & Leaderboard Integrity. 9. Adaptive Drilling Engine.
+
+### Phase 3 — Credibility & Institutional Features
+10. Verifiable Certificates (device+account verification already live — this phase extends it further). 11. Classroom/Teacher Mode. 12. Exam-Simulation Mode. 13. Code-Typing Mode.
+
+### Phase 4 — International Growth
+14. Multi-Language Typing Tests. 15. International SEO Infrastructure. 16. Embeddable Widget/API. 17. Shareable Result Cards.
+
+### Phase 5 — Retention & Engagement Polish
+18. Streaks & Daily Challenges (basic version already live on the dashboard — this phase deepens it). 19. Teams/Clans. 20. Tournaments & Brackets. 21. Virtual Currency & Cosmetic Unlocks. 22. Achievements & Badges (basic version already live).
+
+Chess and any other non-typing game concepts are explicitly out of scope — see the arcade catalog in section 2.5 for the confirmed game list.

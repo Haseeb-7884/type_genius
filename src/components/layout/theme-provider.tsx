@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { pushProfileSettings } from "@/lib/supabase/sync";
 
 type Theme = "light" | "dark";
 
@@ -63,6 +64,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Storage unavailable (private mode, etc.) — theme just won't persist.
     }
+    void pushProfileSettings({ theme: next });
   }, []);
 
   const toggleTheme = useCallback(() => {

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { getGuestResults } from "@/lib/typing/guest-storage";
+import { useDashboardBase } from "@/lib/dashboard-base";
 
 export function LeaderboardClient() {
+  const base = useDashboardBase();
   const top = [...getGuestResults()].sort((a, b) => b.wpm - a.wpm).slice(0, 10);
 
   return (
@@ -11,9 +13,9 @@ export function LeaderboardClient() {
       <span className="eyebrow">LEADERBOARD</span>
       <h1 style={{ margin: "10px 0 6px" }}>Your Leaderboard</h1>
       <p className="sub" style={{ marginBottom: 22, maxWidth: 600 }}>
-        There&apos;s no sign-in yet, so this shows your own best local runs ranked against
-        each other — not other students. A real cross-student leaderboard activates once
-        accounts land in a later phase.
+        This shows your own best runs ranked against each other, synced across your devices
+        if you&apos;re signed in. A real cross-student leaderboard is a separate, later build —
+        accounts exist now, but no one&apos;s ranked against anyone else yet.
       </p>
 
       {top.length === 0 ? (
@@ -21,7 +23,7 @@ export function LeaderboardClient() {
           <h2 style={{ margin: "0 0 6px" }}>No runs yet</h2>
           <p className="sub">Take a test to claim rank #1 on your own leaderboard.</p>
           <div style={{ marginTop: 16 }}>
-            <Link className="btn btn-primary" href="/test">Take a Typing Test →</Link>
+            <Link className="btn btn-primary" href={`${base}/test`}>Take a Typing Test →</Link>
           </div>
         </div>
       ) : (

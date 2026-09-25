@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Overview",
   description: "WPM trend, keyboard error heatmap, streaks, XP, achievements and a daily challenge.",
 };
 

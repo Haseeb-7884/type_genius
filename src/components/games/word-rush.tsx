@@ -8,7 +8,7 @@ import { recordGameResult, getGameStat } from "@/lib/storage/game-stats";
 
 const DURATION_MS = 60000;
 
-export function WordRush() {
+export function WordRush({ level = 1 }: { level?: number }) {
   const [target, setTarget] = useState(() => randomWords(1).trim());
   const [typed, setTyped] = useState("");
   const [score, setScore] = useState(0);
@@ -20,8 +20,8 @@ export function WordRush() {
   const endGame = useCallback((finalScore: number) => {
     setRunning(false);
     setGameOver(true);
-    setBest(recordGameResult("word-rush", finalScore).bestScore);
-  }, []);
+    setBest(recordGameResult("word-rush", finalScore, level).bestScore);
+  }, [level]);
 
   useGameLoop({
     running,

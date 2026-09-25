@@ -1,0 +1,661 @@
+/*
+ * Admin dashboard shell. Loaded only when an /admin route renders (see
+ * admin/layout.tsx) — never bundled into the public site.
+ *
+ * Its own small design system layered on top of app/globals.css's
+ * tokens rather than a straight reuse of them: a cooler neutral canvas
+ * (--admin-bg/--admin-card/etc.) is what most professional dashboards
+ * (Linear, Vercel, Stripe) use over a site's marketing palette — still
+ * following the same light/dark toggle and the same --brand/--good/--bad
+ * accent colors, just with different neutrals. Inter (globals.css's
+ * --font-sans as of the site-wide type unification) carries over as-is.
+ */
+
+.admin-shell {
+  --admin-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+  --admin-bg: #f3f4f7;
+  --admin-card: #ffffff;
+  --admin-border: #e5e7eb;
+  --admin-border-soft: #eef0f3;
+  --admin-text: #101828;
+  --admin-muted: #6b7280;
+  --admin-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --admin-shadow: 0 2px 4px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: var(--admin-font-sans);
+  font-feature-settings: "cv11", "ss01", "tnum";
+}
+
+[data-theme="dark"] .admin-shell {
+  --admin-bg: #0a0d14;
+  --admin-card: #10141d;
+  --admin-border: #232936;
+  --admin-border-soft: #1a1f2b;
+  --admin-text: #eef1f6;
+  --admin-muted: #8b93a3;
+  --admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --admin-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.admin-shell * {
+  box-sizing: border-box;
+}
+
+.admin-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--admin-card);
+  border-right: 1px solid var(--admin-border);
+}
+
+.admin-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-sidebar-logo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+}
+
+.admin-sidebar-title {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.admin-sidebar-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--admin-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.admin-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-border) transparent;
+}
+
+.admin-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-nav::-webkit-scrollbar-thumb {
+  background: var(--admin-border);
+  border-radius: 999px;
+}
+
+.admin-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-nav-group + .admin-nav-group {
+  margin-top: 10px;
+}
+
+.admin-nav-group-label {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--admin-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.admin-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px 9px 14px;
+  margin: 1px 0;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--admin-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-nav-link svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.admin-nav-link:hover {
+  background: var(--admin-border-soft);
+  color: var(--admin-text);
+}
+
+.admin-nav-link.is-active {
+  background: var(--admin-border-soft);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.admin-nav-link.is-active svg {
+  opacity: 1;
+}
+
+.admin-nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand);
+}
+
+/* "Soon" badge — used on /admin/roadmap's cards (admin-roadmap-card). */
+.admin-soon-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.admin-sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid var(--admin-border);
+  flex-shrink: 0;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-card);
+}
+
+.admin-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  border-radius: 8px;
+  color: var(--admin-text);
+  cursor: pointer;
+}
+
+.admin-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  border-radius: 8px;
+  color: var(--admin-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-collapse-btn:hover {
+  color: var(--admin-text);
+  border-color: var(--admin-muted);
+}
+
+@media (max-width: 960px) {
+  .admin-collapse-btn {
+    display: none;
+  }
+}
+
+.admin-topbar-spacer {
+  flex: 1;
+}
+
+/* Light/dark switch (components/admin/admin-theme-switch.tsx) — an
+   explicit track + knob rather than a single icon button, so it reads as
+   a switch at a glance instead of just another toolbar icon. */
+.admin-theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--admin-muted);
+}
+
+.admin-theme-switch-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.admin-theme-switch-track {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--admin-border);
+  transition: background-color 0.18s ease;
+}
+
+.admin-theme-switch-track.is-dark {
+  background: var(--brand);
+}
+
+.admin-theme-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.25);
+  transition: transform 0.18s ease;
+}
+
+.admin-theme-switch-track.is-dark .admin-theme-switch-knob {
+  transform: translateX(17px);
+}
+
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.admin-account-text {
+  min-width: 0;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.admin-account-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.admin-account-name {
+  font-weight: 700;
+  font-size: 13px;
+  max-width: 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-role-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.admin-account-email {
+  font-size: 11.5px;
+  color: var(--admin-muted);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-signout-btn.btn {
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  color: var(--admin-muted);
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.admin-signout-btn.btn:hover {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.admin-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px 32px 56px;
+}
+
+.admin-backdrop {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .admin-sidebar.is-collapsed {
+    width: 76px;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar-brand {
+    justify-content: center;
+    padding: 22px 0;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar-title,
+  .admin-sidebar.is-collapsed .admin-sidebar-subtitle,
+  .admin-sidebar.is-collapsed .admin-nav-group-label,
+  .admin-sidebar.is-collapsed .admin-nav-link span {
+    display: none;
+  }
+
+  .admin-sidebar.is-collapsed .admin-nav-link {
+    justify-content: center;
+    padding: 10px;
+    gap: 0;
+  }
+}
+
+/* Below 960px the sidebar becomes an off-canvas drawer instead of shrinking
+   into something unusable — .admin-content stays the only scrolling
+   element at every width, so "no page scroll" holds on mobile too. */
+@media (max-width: 960px) {
+  .admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--admin-shadow);
+  }
+
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .admin-menu-btn {
+    display: inline-flex;
+  }
+
+  .admin-account-text {
+    display: none;
+  }
+
+  .admin-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 40;
+  }
+
+  .admin-content {
+    padding: 22px 16px 44px;
+  }
+}
+
+/* ─── Shared building blocks for admin/*.tsx pages ─────────────────────── */
+
+.admin-page-header {
+  margin-bottom: 24px;
+}
+
+.admin-page-title {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 5px;
+  color: var(--admin-text);
+}
+
+.admin-page-sub {
+  color: var(--admin-muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.admin-stat-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  padding: 20px;
+  min-height: 96px;
+  box-shadow: var(--admin-shadow-sm);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.admin-stat-card:hover {
+  box-shadow: var(--admin-shadow);
+  transform: translateY(-1px);
+}
+
+.admin-stat-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+}
+
+.admin-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-muted);
+  margin-bottom: 6px;
+}
+
+.admin-stat-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-stat-sub {
+  font-size: 12px;
+  color: var(--admin-muted);
+  margin-top: 4px;
+}
+
+.admin-panel {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  box-shadow: var(--admin-shadow-sm);
+  overflow: hidden;
+}
+
+.admin-panel + .admin-panel {
+  margin-top: 20px;
+}
+
+.admin-panel-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-panel-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--admin-text);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 11px 22px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-muted);
+  background: var(--admin-border-soft);
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--admin-border-soft);
+  vertical-align: middle;
+  white-space: nowrap;
+  color: var(--admin-text);
+}
+
+.admin-table tbody tr:hover td {
+  background: var(--admin-border-soft);
+}
+
+.admin-table tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--admin-muted);
+  font-size: 13.5px;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+}
+
+.admin-badge-muted {
+  background: var(--admin-border-soft);
+  color: var(--admin-muted);
+}
+
+/* ─── /admin/roadmap ───────────────────────────────────────────────────── */
+
+.admin-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  padding: 20px 22px;
+}
+
+.admin-roadmap-card {
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--admin-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease;
+}
+
+.admin-roadmap-card:hover {
+  border-color: var(--admin-muted);
+}
+
+.admin-roadmap-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--admin-muted);
+}
+
+.admin-roadmap-card-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--admin-text);
+}
+
+.admin-roadmap-card-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--admin-muted);
+  margin: 0;
+}

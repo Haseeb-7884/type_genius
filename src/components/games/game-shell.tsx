@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useDashboardBase } from "@/lib/dashboard-base";
 
 export function GameShell({
   title,
@@ -20,6 +21,7 @@ export function GameShell({
   onRestart: () => void;
   children: ReactNode;
 }) {
+  const base = useDashboardBase();
   return (
     <div className="wrap" style={{ paddingTop: 24, paddingBottom: 60 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
@@ -27,7 +29,7 @@ export function GameShell({
           <span className="eyebrow">ARCADE</span>
           <h1 style={{ margin: "10px 0 0", fontSize: 26 }}>{title}</h1>
         </div>
-        <Link className="btn" href="/games">← Exit to Arcade</Link>
+        <Link className="btn" href={`${base}/games`}>← Exit to Arcade</Link>
       </div>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
@@ -63,7 +65,7 @@ export function GameShell({
             )}
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
               <button className="btn btn-primary" onClick={onRestart}>Play Again</button>
-              <Link className="btn" href="/games">Back to Arcade</Link>
+              <Link className="btn" href={`${base}/games`}>Back to Arcade</Link>
             </div>
           </div>
         )}

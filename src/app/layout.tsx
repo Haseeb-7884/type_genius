@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/layout/theme-provider";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { AuthSyncProvider } from "@/components/auth/auth-sync-provider";
 
 // Poppins is loaded via a plain <link> tag rather than next/font/google:
 // next/font/google needs build-time network access to fonts.googleapis.com,
@@ -10,6 +9,13 @@ import { Footer } from "@/components/layout/footer";
 // only needs the *browser* to reach Google Fonts at runtime, which every
 // real visitor has. globals.css's --font-sans falls back to system fonts if
 // it's ever blocked, so nothing breaks either way.
+//
+// This is the true app root, shared by every route including /admin. The
+// public site's header/footer chrome lives one level down, in
+// (site)/layout.tsx, since the admin dashboard deliberately runs its own
+// full-height shell instead (see admin/layout.tsx) — that's also why this
+// file stays free of any "min-h-screen flex flex-col" body styling: that
+// belongs to whichever child layout actually needs a footer pushed down.
 
 export const metadata: Metadata = {
   title: {
@@ -30,9 +36,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* This rule predates the App Router: the root layout's <head> renders
             once for the whole app (it's the App Router's equivalent of
             pages/_document.js), so this is exactly the recommended place. */}
+        {/* Inter is the admin dashboard's font (see admin.css's
+            --admin-font-sans) — Poppins reads friendly/consumer-facing,
+            right for the marketing site but not what a data-dense admin
+            panel wants. Same request as Poppins/JetBrains Mono above, one
+            more family added to it, so this stays a single stylesheet
+            fetch either way. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
         {/* Runs before hydration to avoid a light->dark theme flash. */}
@@ -53,11 +65,9 @@ if ('serviceWorker' in navigator) {
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col antialiased">
+      <body className="antialiased">
         <ThemeProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <AuthSyncProvider>{children}</AuthSyncProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -4,10 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { GAMES_CATALOG } from "@/lib/games/catalog";
 import { getGameStat } from "@/lib/storage/game-stats";
+import { useDashboardBase } from "@/lib/dashboard-base";
+import { GAME_LEVEL_COUNT } from "@/lib/games/levels";
 
 const CATEGORIES = ["All", "Speed", "Accuracy", "Memory", "Reflex", "Math"] as const;
 
 export function GamesHubClient() {
+  const base = useDashboardBase();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
 
@@ -56,8 +59,12 @@ export function GamesHubClient() {
                 <span className="sub" style={{ fontSize: 11 }}>{g.category}</span>
                 {g.implemented ? (
                   stat && stat.playedCount > 0 ? (
-                    <span className="sub" style={{ fontSize: 11 }}>Best: {stat.bestScore}</span>
-                  ) : null
+                    <span className="sub" style={{ fontSize: 11 }}>
+                      Best: {stat.bestScore} · Lv {stat.unlockedLevel}/{GAME_LEVEL_COUNT}
+                    </span>
+                  ) : (
+                    <span className="sub" style={{ fontSize: 11 }}>Lv 1/{GAME_LEVEL_COUNT}</span>
+                  )
                 ) : (
                   <span className="sub" style={{ fontSize: 11, fontStyle: "italic" }}>Coming soon</span>
                 )}
@@ -65,7 +72,7 @@ export function GamesHubClient() {
             </div>
           );
           return g.implemented ? (
-            <Link key={g.key} href={`/games/${g.key}`} style={{ display: "block" }}>
+            <Link key={g.key} href={`${base}/games/${g.key}`} style={{ display: "block" }}>
               {card}
             </Link>
           ) : (

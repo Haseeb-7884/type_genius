@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { getGuestResults } from "@/lib/typing/guest-storage";
+import { useDashboardBase } from "@/lib/dashboard-base";
 import type { TestMode, TestResult } from "@/lib/types";
 
 // Mirrors the localStorage key guest-storage.ts uses for saved results.
@@ -68,6 +69,7 @@ export function HistoryClient() {
   // Lazy initializer (same pattern as the typing test's settings read) —
   // reads localStorage exactly once on mount, not synchronously in an
   // effect body.
+  const base = useDashboardBase();
   const [results, setResults] = useState<TestResult[]>(() => getGuestResults());
   const [filter, setFilter] = useState<ModeFilter>("all");
 
@@ -117,7 +119,7 @@ export function HistoryClient() {
             nothing to set up.
           </p>
           <div style={{ marginTop: 20 }}>
-            <Link className="btn btn-primary" href="/test">
+            <Link className="btn btn-primary" href={`${base}/test`}>
               Take a Typing Test →
             </Link>
           </div>

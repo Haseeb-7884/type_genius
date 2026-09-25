@@ -7,7 +7,7 @@ import { recordGameResult, getGameStat } from "@/lib/storage/game-stats";
 
 type Phase = "show" | "recall";
 
-export function MemoryMatrix() {
+export function MemoryMatrix({ level = 1 }: { level?: number }) {
   const [round, setRound] = useState(1);
   const [sequence, setSequence] = useState<string[]>(() => randomWords(3).split(" "));
   const [phase, setPhase] = useState<Phase>("show");
@@ -27,8 +27,8 @@ export function MemoryMatrix() {
 
   const endGame = useCallback((finalScore: number) => {
     setGameOver(true);
-    setBest(recordGameResult("memory-matrix", finalScore).bestScore);
-  }, []);
+    setBest(recordGameResult("memory-matrix", finalScore, level).bestScore);
+  }, [level]);
 
   function handleSubmit() {
     const guess = input.trim().toLowerCase().split(/\s+/).filter(Boolean);

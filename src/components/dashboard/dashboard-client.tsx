@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { getGuestResults } from "@/lib/typing/guest-storage";
+import { useProfileXp } from "@/lib/supabase/use-profile-xp";
+import { getLevelProgress, xpForResults } from "@/lib/xp";
 import { CERTIFICATE_WPM_THRESHOLD } from "@/lib/types";
 import type { TestResult } from "@/lib/types";
 
@@ -23,13 +25,6 @@ function computeStreak(results: TestResult[], today: Date): number {
     cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
-}
-
-// XP formula (documented, not hidden): each result contributes
-// round(wpm / 5) + round(accuracy / 10) — a fast, accurate run is worth
-// more, but every completed run earns something.
-function computeXp(results: TestResult[]): number {
-  return results.reduce((sum, r) => sum + Math.round(r.wpm / 5) + Math.round(r.accuracy / 10), 0);
 }
 
 function wordsTyped(r: TestResult): number {
@@ -55,20 +50,67 @@ function computeAchievements(results: TestResult[], streak: number): Achievement
   ];
 }
 
+/**
+ * The dashboard's "Overview" page content — rendered inside
+ * app/dashboard/page.tsx, which itself renders inside UserShell
+ * (components/dashboard/user-shell.tsx). Uses the same ud-* classes as the
+ * rest of the dashboard shell (dashboard.css) rather than the marketing
+ * site's .card/.wrap classes, now that this lives inside the app shell
+ * instead of the public (site) layout.
+ */
 export function DashboardClient() {
   const [today] = useState(() => new Date());
   const results = getGuestResults();
 
+  // Account-wide XP & Level System: a signed-in user's profiles.xp/
+  // streak_count (written by the central XP service in lib/supabase/sync.ts)
+  // reflect every device's history, so they take priority over this
+  // device's local-only results the moment they're loaded. Guests — and a
+  // signed-in user before their profile has loaded — fall back to the
+  // locally-derived numbers, same as before.
+  const { profile } = useProfileXp();
+  const guestXp = xpForResults(results);
+  const guestStreak = computeStreak(results, today);
+  const displayXp = profile ? profile.xp : guestXp;
+  const displayStreak = profile ? profile.streakCount : guestStreak;
+  const levelProgress = getLevelProgress(displayXp);
+
+  const levelCard = (
+    <div className="ud-panel ud-level-card">
+      <div className="ud-level-badge" aria-hidden>
+        {levelProgress.level}
+      </div>
+      <div className="ud-level-info">
+        <div className="ud-level-row">
+          <div className="ud-level-title">
+            Level {levelProgress.level} · {levelProgress.title}
+          </div>
+          <div className="ud-level-meta">
+            {levelProgress.isMaxLevel
+              ? `${levelProgress.xp} XP · Max level`
+              : `${levelProgress.xpIntoLevel}/${levelProgress.xpForNextLevel} XP to Level ${levelProgress.level + 1}`}
+          </div>
+        </div>
+        <div className="ud-progress">
+          <div className="ud-progress-bar" style={{ width: `${levelProgress.progressPercent}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+
   if (results.length === 0) {
     return (
-      <div className="wrap" style={{ paddingTop: 30, paddingBottom: 60 }}>
-        <span className="eyebrow">DASHBOARD</span>
-        <h1 style={{ margin: "10px 0 6px" }}>Your Dashboard</h1>
-        <div className="card" style={{ maxWidth: 560, marginTop: 16 }}>
-          <h2 style={{ margin: "0 0 6px" }}>Nothing to show yet</h2>
-          <p className="sub">Take a typing test and your trend, streak and XP will appear here.</p>
-          <div style={{ marginTop: 16 }}>
-            <Link className="btn btn-primary" href="/test">Take a Typing Test →</Link>
+      <div>
+        <div className="ud-page-header">
+          <h1 className="ud-page-title">Your Dashboard</h1>
+          <p className="ud-page-sub">WPM trend, keyboard error heatmap, streaks, XP, achievements and a daily challenge.</p>
+        </div>
+        {profile && levelCard}
+        <div className="ud-panel">
+          <div className="ud-panel-body">
+            <h2 style={{ margin: "0 0 6px", fontSize: 16 }}>Nothing to show yet</h2>
+            <p className="sub" style={{ margin: "0 0 16px" }}>Take a typing test and your trend, streak and XP will appear here.</p>
+            <Link className="btn btn-primary" href="/dashboard/test">Take a Typing Test →</Link>
           </div>
         </div>
       </div>
@@ -77,9 +119,7 @@ export function DashboardClient() {
 
   const chronological = [...results].reverse();
   const trend = chronological.slice(-20);
-  const streak = computeStreak(results, today);
-  const xp = computeXp(results);
-  const achievements = computeAchievements(results, streak);
+  const achievements = computeAchievements(results, displayStreak);
 
   const errorTotals = new Map<string, number>();
   for (const r of results) {
@@ -95,56 +135,74 @@ export function DashboardClient() {
   const challengeProgress = Math.min(100, Math.round((todayWords / DAILY_CHALLENGE_WORDS) * 100));
 
   return (
-    <div className="wrap" style={{ paddingTop: 30, paddingBottom: 60 }}>
-      <span className="eyebrow">DASHBOARD</span>
-      <h1 style={{ margin: "10px 0 22px" }}>Your Dashboard</h1>
+    <div>
+      <div className="ud-page-header">
+        <h1 className="ud-page-title">Your Dashboard</h1>
+        <p className="ud-page-sub">WPM trend, keyboard error heatmap, streaks, XP, achievements and a daily challenge.</p>
+      </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "var(--space-3)", marginBottom: "var(--space-6)" }}>
+      {levelCard}
+
+      <div className="ud-stat-grid">
         <Stat label="Tests" value={results.length} />
-        <Stat label="Streak" value={`${streak}d`} />
-        <Stat label="XP" value={xp} />
+        <Stat label="Streak" value={`${displayStreak}d`} />
+        <Stat label="XP" value={displayXp} />
         <Stat label="Best WPM" value={Math.max(...results.map((r) => r.wpm))} />
       </div>
 
-      <div className="card" style={{ marginBottom: "var(--space-5)" }}>
-        <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>WPM Trend</h2>
-        <WpmTrendChart results={trend} />
+      <div className="ud-panel">
+        <div className="ud-panel-header">
+          <span className="ud-panel-title">WPM Trend</span>
+        </div>
+        <div className="ud-panel-body">
+          <WpmTrendChart results={trend} />
+        </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "var(--space-5)", marginBottom: "var(--space-5)" }}>
-        <div className="card">
-          <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Keyboard Error Heatmap</h2>
-          {topErrors.length === 0 ? (
-            <p className="sub" style={{ fontSize: 13 }}>No mistakes recorded yet — keep it that way!</p>
-          ) : (
-            <ErrorHeatmap entries={topErrors} />
-          )}
-        </div>
-
-        <div className="card">
-          <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Daily Challenge</h2>
-          <p className="sub" style={{ fontSize: 13, margin: "0 0 10px" }}>
-            Type {DAILY_CHALLENGE_WORDS} words today ({todayWords}/{DAILY_CHALLENGE_WORDS})
-          </p>
-          <div style={{ height: 10, borderRadius: 999, background: "var(--line)", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${challengeProgress}%`, background: "var(--brand)", transition: "width 0.3s ease" }} />
+      <div className="ud-grid-2">
+        <div className="ud-panel" style={{ marginBottom: 0 }}>
+          <div className="ud-panel-header">
+            <span className="ud-panel-title">Keyboard Error Heatmap</span>
           </div>
-          {challengeProgress >= 100 && <p style={{ color: "var(--good)", fontSize: 13, marginTop: 8 }}>✓ Challenge complete!</p>}
+          <div className="ud-panel-body">
+            {topErrors.length === 0 ? (
+              <p className="sub" style={{ fontSize: 13, margin: 0 }}>No mistakes recorded yet — keep it that way!</p>
+            ) : (
+              <ErrorHeatmap entries={topErrors} />
+            )}
+          </div>
+        </div>
+
+        <div className="ud-panel" style={{ marginBottom: 0 }}>
+          <div className="ud-panel-header">
+            <span className="ud-panel-title">Daily Challenge</span>
+          </div>
+          <div className="ud-panel-body">
+            <p className="sub" style={{ fontSize: 13, margin: "0 0 10px" }}>
+              Type {DAILY_CHALLENGE_WORDS} words today ({todayWords}/{DAILY_CHALLENGE_WORDS})
+            </p>
+            <div className="ud-progress">
+              <div className="ud-progress-bar" style={{ width: `${challengeProgress}%` }} />
+            </div>
+            {challengeProgress >= 100 && (
+              <p style={{ color: "var(--good)", fontSize: 13, marginTop: 8, marginBottom: 0 }}>✓ Challenge complete!</p>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="card">
-        <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Achievements</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-          {achievements.map((a) => (
-            <div
-              key={a.key}
-              className="pill"
-              style={{ opacity: a.earned ? 1 : 0.4, justifyContent: "flex-start" }}
-            >
-              {a.earned ? "🏅" : "🔒"} {a.label}
-            </div>
-          ))}
+      <div className="ud-panel" style={{ marginBottom: 0 }}>
+        <div className="ud-panel-header">
+          <span className="ud-panel-title">Achievements</span>
+        </div>
+        <div className="ud-panel-body">
+          <div className="ud-achievement-grid">
+            {achievements.map((a) => (
+              <div key={a.key} className={`ud-achievement${a.earned ? " is-earned" : ""}`}>
+                {a.earned ? "🏅" : "🔒"} {a.label}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -153,16 +211,16 @@ export function DashboardClient() {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="card" style={{ textAlign: "center", padding: "var(--space-4) var(--space-3)" }}>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "var(--brand)" }}>{value}</div>
-      <div className="sub" style={{ fontSize: 11, fontWeight: 700, marginTop: 4 }}>{label.toUpperCase()}</div>
+    <div className="ud-stat-card">
+      <div className="ud-stat-value">{value}</div>
+      <div className="ud-stat-label">{label}</div>
     </div>
   );
 }
 
 function WpmTrendChart({ results }: { results: TestResult[] }) {
   if (results.length < 2) {
-    return <p className="sub" style={{ fontSize: 13 }}>Take a few more tests to see a trend line.</p>;
+    return <p className="sub" style={{ fontSize: 13, margin: 0 }}>Take a few more tests to see a trend line.</p>;
   }
   const width = 600;
   const height = 160;
@@ -202,14 +260,14 @@ function WpmTrendChart({ results }: { results: TestResult[] }) {
 function ErrorHeatmap({ entries }: { entries: [string, number][] }) {
   const max = Math.max(...entries.map(([, count]) => count), 1);
   return (
-    <div style={{ display: "grid", gap: 8 }}>
+    <div>
       {entries.map(([ch, count]) => (
-        <div key={ch} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="mono" style={{ width: 20, fontWeight: 800 }}>{ch === " " ? "⎵" : ch}</span>
-          <div style={{ flex: 1, height: 10, borderRadius: 999, background: "var(--line)", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${(count / max) * 100}%`, background: "var(--bad)" }} />
+        <div key={ch} className="ud-heatmap-row">
+          <span className="ud-heatmap-key">{ch === " " ? "⎵" : ch}</span>
+          <div className="ud-progress" style={{ flex: 1, marginTop: 0 }}>
+            <div className="ud-progress-bar is-bad" style={{ width: `${(count / max) * 100}%` }} />
           </div>
-          <span className="sub" style={{ fontSize: 12, width: 24, textAlign: "right" }}>{count}</span>
+          <span className="ud-heatmap-count">{count}</span>
         </div>
       ))}
     </div>

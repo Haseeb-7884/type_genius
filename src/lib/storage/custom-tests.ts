@@ -1,8 +1,12 @@
+import { pushCustomTest, deleteCustomTestRemote } from "@/lib/supabase/sync";
 import type { CustomTest } from "@/lib/types";
 
-// Guest-mode custom tests, mirroring the (dormant) `custom_tests` table's
-// shape. Play stats live in a separate key since CustomTest mirrors the SQL
-// schema exactly and shouldn't grow extra local-only fields.
+// Local custom-test cache, read by every component unchanged. When signed
+// in, create/update/delete each push through to Supabase in the background;
+// mergeRemoteCustomTests() (called once per sign-in by lib/supabase/sync.ts)
+// brings down anything created on another device. Play stats live in a
+// separate, local-only key since CustomTest mirrors the SQL schema exactly
+// and shouldn't grow extra fields the table doesn't have.
 
 const TESTS_KEY = "tg_guest_custom_tests_v1";
 const STATS_KEY = "tg_guest_custom_test_stats_v1";
@@ -48,6 +52,7 @@ export function createCustomTest(input: { title: string; body: string }): { ok: 
   const now = new Date().toISOString();
   const test: CustomTest = { id: crypto.randomUUID(), title, body, createdAt: now, updatedAt: now };
   write(TESTS_KEY, [test, ...getCustomTests()]);
+  void pushCustomTest(test);
   return { ok: true, test };
 }
 
@@ -58,12 +63,14 @@ export function updateCustomTest(id: string, patch: { title?: string; body?: str
   if (body !== undefined && body.length < MIN_BODY_LENGTH) {
     return { ok: false, error: `Body must be at least ${MIN_BODY_LENGTH} characters.` };
   }
-  const next = getCustomTests().map((t) =>
-    t.id === id
-      ? { ...t, ...(title !== undefined ? { title } : {}), ...(body !== undefined ? { body } : {}), updatedAt: new Date().toISOString() }
-      : t
-  );
+  let updated: CustomTest | undefined;
+  const next = getCustomTests().map((t) => {
+    if (t.id !== id) return t;
+    updated = { ...t, ...(title !== undefined ? { title } : {}), ...(body !== undefined ? { body } : {}), updatedAt: new Date().toISOString() };
+    return updated;
+  });
   write(TESTS_KEY, next);
+  if (updated) void pushCustomTest(updated);
   return { ok: true };
 }
 
@@ -72,6 +79,18 @@ export function deleteCustomTest(id: string): void {
   const stats = read<Record<string, CustomTestStats>>(STATS_KEY, {});
   delete stats[id];
   write(STATS_KEY, stats);
+  void deleteCustomTestRemote(id);
+}
+
+/** Merges custom tests pulled from Supabase into the local cache — used
+ * only by the sign-in sync pass (lib/supabase/sync.ts). Local ids win (they
+ * were just pushed by that same sync pass, so remote already matches). */
+export function mergeRemoteCustomTests(remote: CustomTest[]): void {
+  if (typeof window === "undefined" || remote.length === 0) return;
+  const existingIds = new Set(getCustomTests().map((t) => t.id).filter(Boolean));
+  const toAdd = remote.filter((t) => t.id && !existingIds.has(t.id));
+  if (toAdd.length === 0) return;
+  write(TESTS_KEY, [...toAdd, ...getCustomTests()]);
 }
 
 export function getCustomTestStats(id: string): CustomTestStats {

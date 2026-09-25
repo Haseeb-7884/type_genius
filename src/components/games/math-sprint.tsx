@@ -16,7 +16,7 @@ function makeProblem() {
   return { text: `${a} ${op} ${b}`, answer };
 }
 
-export function MathSprint() {
+export function MathSprint({ level = 1 }: { level?: number }) {
   const [problem, setProblem] = useState(() => makeProblem());
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
@@ -30,8 +30,8 @@ export function MathSprint() {
   const endGame = useCallback(() => {
     setRunning(false);
     setGameOver(true);
-    setBest(recordGameResult("math-sprint", scoreRef.current).bestScore);
-  }, []);
+    setBest(recordGameResult("math-sprint", scoreRef.current, level).bestScore);
+  }, [level]);
 
   useGameLoop({
     running,

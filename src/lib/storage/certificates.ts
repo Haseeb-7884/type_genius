@@ -1,9 +1,13 @@
+import { pushCertificate } from "@/lib/supabase/sync";
 import type { Certificate, TestResult } from "@/lib/types";
 
-// Guest-mode certificates. Mirrors the (dormant) `certificates` table's
-// shape, using a local placeholder userId since there's no account system
-// yet. Verification only checks this browser's own storage for now — real
-// cross-device verification needs the backend that arrives with accounts.
+// Local certificate cache — every certificate, signed in or not, lives here
+// first so every existing read path keeps working unchanged. When signed
+// in, issueCertificate() also pushes to Supabase in the background, and
+// mergeRemoteCertificates() (called once per sign-in by
+// lib/supabase/sync.ts) brings down anything issued on another device.
+// verify-client.tsx additionally checks Supabase directly by code, so a
+// synced certificate verifies from any device — not just this browser.
 
 const KEY = "tg_guest_certificates_v1";
 
@@ -36,20 +40,40 @@ export function issueCertificate(result: TestResult, displayName: string): Certi
   const cert: Certificate = {
     id: crypto.randomUUID(),
     userId: "guest",
-    resultId: crypto.randomUUID(),
+    // The real result id when we have one (every result saved since the
+    // account-sync work carries one — see guest-storage.ts) so a synced
+    // certificate can satisfy the certificates.result_id foreign key.
+    // Falls back to a throwaway id for legacy results saved before that,
+    // which just means this particular certificate stays local-only.
+    resultId: result.id ?? crypto.randomUUID(),
     wpm: result.wpm,
     accuracy: result.accuracy,
     netWpm: result.netWpm,
     durationSeconds: result.durationSeconds,
     mode: result.mode,
     certificateCode: code,
+    holderName: displayName,
     issuedAt: new Date().toISOString(),
   };
   writeAll([cert, ...readAll()]);
-  // Store displayName in a side map since Certificate's shared shape mirrors
-  // the SQL schema exactly and doesn't have a name column of its own.
+  // Also kept in the local name map (pre-dates the holderName column) so
+  // certificates issued before this update still display a name.
   setDisplayName(code, displayName);
+  void pushCertificate(cert, result);
   return cert;
+}
+
+/** Merges certificates pulled from Supabase into the local cache — used
+ * only by the sign-in sync pass (lib/supabase/sync.ts). */
+export function mergeRemoteCertificates(remote: Certificate[]): void {
+  if (typeof window === "undefined" || remote.length === 0) return;
+  const existingIds = new Set(readAll().map((c) => c.id).filter(Boolean));
+  const toAdd = remote.filter((c) => c.id && !existingIds.has(c.id));
+  if (toAdd.length === 0) return;
+  writeAll([...toAdd, ...readAll()]);
+  for (const c of toAdd) {
+    if (c.holderName) setDisplayName(c.certificateCode, c.holderName);
+  }
 }
 
 const NAMES_KEY = "tg_guest_certificate_names_v1";
