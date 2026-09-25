@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { randomPassage, randomWords } from "@/lib/typing/text-library";
+import {
+  TEXT_LIBRARY,
+  randomPassage,
+  randomWords,
+  randomQuote,
+  randomPunctuationText,
+} from "@/lib/typing/text-library";
 import { buildCharStates, computeLiveMetrics } from "@/lib/typing/metrics";
 import { persistResult } from "@/lib/typing/save-result";
 import { getSettings } from "@/lib/storage/settings";
@@ -15,6 +21,21 @@ const TICK_MS = 200;
 
 type SaveStatus = "idle" | "saving" | "saved";
 type TestVariant = "standard" | "benchmark" | "custom";
+// Advanced Test Customization (Phase 1, item 4) — content sources for Timed
+// Text mode. Orthogonal to TestMode: this only picks which pool resetTest()
+// draws from, it isn't persisted with the result (same as "custom" variant
+// text never was).
+type TextSource = "passage" | "quote" | "punctuation";
+const TEXT_SOURCES: { key: TextSource; label: string }[] = [
+  { key: "passage", label: "Passages" },
+  { key: "quote", label: "Quotes" },
+  { key: "punctuation", label: "Punctuation & Numbers" },
+];
+function pickText(source: TextSource): string {
+  if (source === "quote") return randomQuote();
+  if (source === "punctuation") return randomPunctuationText();
+  return randomPassage();
+}
 
 interface TypingTestProps {
   /** "standard" (default) shows the duration/word-mode picker. "benchmark"
@@ -49,8 +70,18 @@ export function TypingTest({
   const [mode, setMode] = useState<TestMode>("text");
   const [duration, setDuration] = useState(variant === "benchmark" ? 120 : 60);
   const [wordCount, setWordCount] = useState(25);
+  const [textSource, setTextSource] = useState<TextSource>("passage");
+  // Deterministic on first render, standard/benchmark included: picking
+  // randomPassage() here would run once on the server and once again on
+  // the client (Math.random() gives a different result each time), so the
+  // server-rendered passage and the client's first render would disagree
+  // — exactly the "hydration mismatch" React warns about, and the actual
+  // cause of the red "Hydration failed" errors on /test, /benchmark, etc.
+  // TEXT_LIBRARY[0] renders identically in both places; the mount effect
+  // below swaps in a real random pick right after, once there's no SSR
+  // HTML left to diff against.
   const [targetText, setTargetText] = useState<string>(() =>
-    variant === "custom" && customText ? customText : randomPassage()
+    variant === "custom" && customText ? customText : TEXT_LIBRARY[0]
   );
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -65,6 +96,27 @@ export function TypingTest({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
+
+  // Swaps the deterministic TEXT_LIBRARY[0] placeholder above for a real
+  // random passage, once, right after mount — never on the server, so it
+  // can never disagree with the server-rendered HTML. Intentionally an
+  // empty deps array (a one-time swap, not a sync with mode/textSource;
+  // the duration/word-mode/text-source pickers already go through
+  // resetTest for those). The setState lives inside the rAF callback, not
+  // the effect body itself, so this is set-state-in-effect safe — same
+  // convention as games/memory-matrix.tsx's reveal->recall transition.
+  useEffect(() => {
+    if (variant === "custom") return;
+    const raf = requestAnimationFrame(() => {
+      // Mirrors the initializer above: mode/textSource both start at their
+      // defaults ("text"/"passage") on mount, same as resetTest's own
+      // default-args branch, so a plain randomPassage() matches what the
+      // user is actually looking at.
+      setTargetText(randomPassage());
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A fixed-duration timed run only applies to standard/benchmark "text"
   // mode — a custom passage always ends when the text is fully typed,
@@ -86,12 +138,14 @@ export function TypingTest({
   }, [targetText]);
 
   const resetTest = useCallback(
-    (overrides?: { mode?: TestMode; duration?: number; wordCount?: number }) => {
+    (overrides?: { mode?: TestMode; duration?: number; wordCount?: number; textSource?: TextSource }) => {
       const nextMode = overrides?.mode ?? mode;
       const nextWordCount = overrides?.wordCount ?? wordCount;
+      const nextTextSource = overrides?.textSource ?? textSource;
       if (overrides?.mode) setMode(overrides.mode);
       if (overrides?.duration) setDuration(overrides.duration);
       if (overrides?.wordCount) setWordCount(overrides.wordCount);
+      if (overrides?.textSource) setTextSource(overrides.textSource);
 
       if (variant === "custom") {
         setTargetText(customText ?? randomPassage());
@@ -99,7 +153,7 @@ export function TypingTest({
         setDuration(120);
         setTargetText(randomPassage());
       } else {
-        setTargetText(nextMode === "words" ? randomWords(nextWordCount) : randomPassage());
+        setTargetText(nextMode === "words" ? randomWords(nextWordCount) : pickText(nextTextSource));
       }
       setTyped("");
       setStartedAt(null);
@@ -109,7 +163,7 @@ export function TypingTest({
       setSaveStatus("idle");
       requestAnimationFrame(() => inputRef.current?.focus());
     },
-    [mode, wordCount, variant, customText]
+    [mode, wordCount, variant, customText, textSource]
   );
 
   const finish = useCallback(
@@ -190,7 +244,7 @@ export function TypingTest({
     // behavior). A custom/fixed passage never extends — it just ends.
     let target = targetText;
     if (isTimedByDuration && target.length - value.length < EXTEND_THRESHOLD) {
-      target = `${target} ${randomPassage()}`;
+      target = `${target} ${pickText(textSource)}`;
       setTargetText(target);
     }
 
@@ -263,6 +317,22 @@ export function TypingTest({
                 </button>
               ))}
             </div>
+          )}
+          {mode === "text" && (
+            <>
+              <div style={{ width: 1, background: "var(--line)" }} />
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {TEXT_SOURCES.map((s) => (
+                  <button
+                    key={s.key}
+                    className={textSource === s.key ? "btn btn-primary" : "btn"}
+                    onClick={() => resetTest({ textSource: s.key })}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
       )}

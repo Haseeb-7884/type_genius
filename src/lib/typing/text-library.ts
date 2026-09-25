@@ -56,3 +56,41 @@ export function randomWords(count: number): string {
   }
   return out.join(" ");
 }
+
+// Advanced Test Customization (Phase 1, item 4 — docs/PROJECT_PLAN.md
+// section 5) — two additional Timed Text content sources alongside the
+// default passage pool, selected in typing-test.tsx. Short, well-known
+// public-domain-style aphorisms; not sourced from any single copyrighted work.
+export const QUOTES: string[] = [
+  "The secret of getting ahead is getting started. — Mark Twain",
+  "It always seems impossible until it's done. — Nelson Mandela",
+  "Well done is better than well said. — Benjamin Franklin",
+  "In the middle of difficulty lies opportunity. — Albert Einstein",
+  "What we think, we become. — Buddha",
+  "Do what you can, with what you have, where you are. — Theodore Roosevelt",
+  "The best way to predict the future is to create it. — Peter Drucker",
+  "A journey of a thousand miles begins with a single step. — Lao Tzu",
+  "The only way to do great work is to love what you do. — Steve Jobs",
+  "Success is not final, failure is not fatal: it is the courage to continue that counts. — Winston Churchill",
+];
+
+// Punctuation, numbers and symbols — the kind of real-world text (invoices,
+// dates, prices, confirmation codes) that plain-passage practice skips.
+export const PUNCTUATION_TEXTS: string[] = [
+  "Invoice #4521-B: subtotal $1,284.50; tax (8.25%) = $105.97; total due by 03/14/2026 — net 30 terms apply.",
+  "Meeting moved to 9:30 AM (was 2:00 PM); dial-in: +1 (555) 012-3456, ext. 89. RSVP by Fri., 4/9.",
+  "Q3 revenue rose 12.4% to $2.3M, while costs fell 3% — margin improved from 18% to 24.6%.",
+  "Server error 404: page not found at /api/v2/users?id=7841&type=admin — check the config.json file.",
+  "The recipe needs 2 1/2 cups flour, 3/4 tsp salt, 1 tbsp sugar, and 350°F for 25-30 minutes.",
+  "Contract #A-9902 expires 12/31/2026; renewal rate is $49.99/mo (up from $39.99/mo) — a 25% increase.",
+  "Flight AA-1123 departs gate B7 at 6:45 AM; layover 1h 50m in Denver, arriving 11:32 AM (MST).",
+  "Password must be 8+ characters, include 1 number, 1 symbol (!@#$%), and no more than 2 repeats.",
+];
+
+export function randomQuote(): string {
+  return QUOTES[Math.floor(Math.random() * QUOTES.length)];
+}
+
+export function randomPunctuationText(): string {
+  return PUNCTUATION_TEXTS[Math.floor(Math.random() * PUNCTUATION_TEXTS.length)];
+}

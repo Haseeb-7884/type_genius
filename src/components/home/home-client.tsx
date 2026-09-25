@@ -554,14 +554,32 @@ function CertificateCard() {
 
 function KeyParticles() {
   const keys = ["A", "S", "D", "F", "J", "K", "L", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
-  const [particles] = useState(() =>
-    Array.from({ length: 18 }, (_, i) => ({
-      key: keys[i % keys.length],
-      left: Math.round(Math.random() * 1000) / 10,
-      delay: Math.round(Math.random() * 400) / 100,
-      duration: 3 + Math.round(Math.random() * 300) / 100,
-    }))
-  );
+  // Starts empty on purpose: Math.random() in a lazy initializer runs once
+  // on the server and once more on the client, giving each side different
+  // positions/timings for the exact same DOM nodes — a hydration mismatch
+  // (the red "didn't match" console error), even though the letters
+  // themselves lined up. An empty first render is identical on the server
+  // and the client, so there's nothing to mismatch; the mount effect below
+  // fills in the real randomized positions a moment later, which is
+  // imperceptible for a purely decorative background animation.
+  const [particles, setParticles] = useState<
+    { key: string; left: number; delay: number; duration: number }[]
+  >([]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      setParticles(
+        Array.from({ length: 18 }, (_, i) => ({
+          key: keys[i % keys.length],
+          left: Math.round(Math.random() * 1000) / 10,
+          delay: Math.round(Math.random() * 400) / 100,
+          duration: 3 + Math.round(Math.random() * 300) / 100,
+        }))
+      );
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }} aria-hidden>
@@ -609,9 +627,9 @@ function HomeNav({ scrolled }: { scrolled: boolean }) {
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span
             aria-hidden
-            style={{ width: 30, height: 30, borderRadius: 8, background: "linear-gradient(135deg,#2563eb,#7c3aed)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 13 }}
+            style={{ width: 30, height: 30, borderRadius: 8, background: "linear-gradient(135deg,#2563eb,#7c3aed)", color: "#fff", display: "grid", placeItems: "center", fontFamily: "var(--font-mono)", fontWeight: 800, fontSize: 13, letterSpacing: "-0.06em" }}
           >
-            T
+            &gt;_
           </span>
           <span style={{ fontWeight: 900, fontSize: 17, color: "#fff", letterSpacing: "-0.01em" }}>
             Type<span className="hp-text-gradient">Genius</span>
@@ -670,13 +688,13 @@ function HeroSection({ onScrollPast }: { onScrollPast: (past: boolean) => void }
         </div>
 
         <h1 className="hp-slide-up-anim" style={{ fontSize: "clamp(2.4rem, 7vw, 5rem)", fontWeight: 900, lineHeight: 1.05, marginBottom: 16, animationDelay: "80ms" }}>
-          <span style={{ color: "#fff" }}>Type Faster.</span>
+          <span style={{ color: "#fff" }}>Free Typing Test.</span>
           <br />
-          <span className="hp-text-gradient">Game Harder.</span>
+          <span className="hp-text-gradient">Type Faster, Game Harder.</span>
         </h1>
 
         <p className="hp-slide-up-anim" style={{ color: "#93a3bd", fontSize: 18, maxWidth: 560, margin: "0 auto 32px", fontWeight: 500, animationDelay: "160ms" }}>
-          Live typing tests, arcade games, a real progress dashboard and shareable certificates — all free, no account needed.
+          A free typing test and typing practice platform — live WPM &amp; accuracy, structured lessons, arcade typing games, a real progress dashboard and shareable certificates. No account needed.
         </p>
 
         <div className="hp-slide-up-anim" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginBottom: 48, animationDelay: "240ms" }}>
@@ -841,7 +859,7 @@ export function HomeClient() {
       <footer style={{ padding: "40px 0", borderTop: "1px solid rgba(255,255,255,0.06)", background: "rgba(0,0,0,0.3)" }}>
         <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span aria-hidden style={{ width: 26, height: 26, borderRadius: 7, background: "linear-gradient(135deg,#2563eb,#7c3aed)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 12 }}>T</span>
+            <span aria-hidden style={{ width: 26, height: 26, borderRadius: 7, background: "linear-gradient(135deg,#2563eb,#7c3aed)", color: "#fff", display: "grid", placeItems: "center", fontFamily: "var(--font-mono)", fontWeight: 800, fontSize: 11, letterSpacing: "-0.06em" }}>&gt;_</span>
             <span style={{ fontWeight: 900, color: "#fff" }}>TypeGenius</span>
           </div>
           <div style={{ display: "flex", gap: 20, fontSize: 13, fontWeight: 700, color: "#64748b" }}>

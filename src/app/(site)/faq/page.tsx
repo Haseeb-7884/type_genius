@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "FAQ",
   description: "Frequently asked questions about TypeGenius — accounts, certificates, games and data.",
+  alternates: { canonical: "/faq" },
 };
 
 const FAQS = [

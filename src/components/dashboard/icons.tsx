@@ -231,3 +231,34 @@ export function MoonIcon(props: IconProps) {
     </Icon>
   );
 }
+
+// Dropdown-trigger affordance for the site header's grouped nav menus
+// (components/layout/header.tsx) — small enough to sit inline after a
+// label without competing with it.
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <polyline points="6 9 12 15 18 9" />
+    </Icon>
+  );
+}
+
+// Closes the mobile nav drawer / a dropdown panel.
+export function CloseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <line x1="6" y1="6" x2="18" y2="18" />
+      <line x1="18" y1="6" x2="6" y2="18" />
+    </Icon>
+  );
+}
+
+export function HelpCircleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.1 9a2.9 2.9 0 1 1 4.4 2.5c-.9.5-1.5 1-1.5 2.1" />
+      <circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}

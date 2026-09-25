@@ -27,6 +27,37 @@ function markCompleted(id: string): string[] {
   return next;
 }
 
+// A real checkbox glyph, not the ⬜/✅ emoji pair — those render as a plain,
+// inconsistent square across platforms (and look unstyled next to the rest
+// of the UI). Same stroke-based construction as components/dashboard/icons.tsx
+// so it reads as part of the same design system rather than a one-off.
+function LessonCheck({ done }: { done: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 22,
+        height: 22,
+        marginTop: 1,
+        borderRadius: 6,
+        border: `1.5px solid ${done ? "var(--good)" : "var(--line)"}`,
+        background: done ? "var(--good)" : "var(--card)",
+        transition: "background 0.15s ease, border-color 0.15s ease",
+      }}
+    >
+      {done && (
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="4 12.5 9.5 18 20 6" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
 export function LessonsClient() {
   const [completed, setCompleted] = useState<string[]>(() => getCompleted());
   const [active, setActive] = useState<Lesson | null>(null);
@@ -72,7 +103,7 @@ export function LessonsClient() {
               onClick={() => setActive(l)}
               style={{ textAlign: "left", cursor: "pointer", display: "flex", gap: 14, alignItems: "flex-start" }}
             >
-              <span style={{ fontSize: 20 }}>{done ? "✅" : "⬜"}</span>
+              <LessonCheck done={done} />
               <div>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>{l.title}</div>
                 <div className="sub" style={{ fontSize: 13 }}>{l.blurb}</div>

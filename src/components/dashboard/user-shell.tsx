@@ -96,7 +96,7 @@ export function UserShell({ children }: { children: ReactNode }) {
       <aside className={`ud-sidebar${sidebarOpen ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}>
         <div className="ud-sidebar-brand">
           <span className="ud-sidebar-logo" aria-hidden>
-            ⌨️
+            &gt;_
           </span>
           <div>
             <div className="ud-sidebar-title">TypeGenius</div>

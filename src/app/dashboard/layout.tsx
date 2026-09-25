@@ -8,6 +8,12 @@ export const metadata: Metadata = {
     default: "Overview",
     template: "%s — Dashboard — TypeGenius",
   },
+  // Signed-in, per-user data — same reasoning as admin/layout.tsx: there's
+  // nothing here Google should show a searcher (it's either empty for a
+  // fresh guest or one specific person's private results), and every real
+  // entry point to this content already exists as public, indexable
+  // content one level up in (site)/** (e.g. /test, /practice, /games).
+  robots: { index: false, follow: false },
 };
 
 // No auth gate here on purpose — unlike admin/layout.tsx's requireAdmin(),

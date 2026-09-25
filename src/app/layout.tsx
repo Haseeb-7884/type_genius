@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/layout/theme-provider";
 import { AuthSyncProvider } from "@/components/auth/auth-sync-provider";
+import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 
 // Poppins is loaded via a plain <link> tag rather than next/font/google:
 // next/font/google needs build-time network access to fonts.googleapis.com,
@@ -22,9 +23,33 @@ export const metadata: Metadata = {
     default: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
     template: "%s — TypeGenius",
   },
-  description:
-    "TypeGenius is a fast, free typing test with WPM, accuracy, net speed, practice drills, benchmarks, custom tests and progress tracking.",
-  metadataBase: new URL("https://example.com"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  keywords: [
+    "typing test",
+    "typing speed test",
+    "free typing test",
+    "WPM test",
+    "typing practice",
+    "typing games",
+    "typing certificate",
+    "learn to type",
+    "touch typing",
+  ],
+  applicationName: SITE_NAME,
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

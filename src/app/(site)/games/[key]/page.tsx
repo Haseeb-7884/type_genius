@@ -20,7 +20,12 @@ type Params = Promise<{ key: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { key } = await params;
   const game = getGame(key);
-  return { title: game ? game.title : "Game" };
+  if (!game) return { title: "Game" };
+  return {
+    title: `${game.title} — Free Typing Game`,
+    description: `${game.blurb} A free ${game.category.toLowerCase()} typing game, playable instantly, no account required.`,
+    alternates: { canonical: `/games/${key}` },
+  };
 }
 
 export default async function GamePage({ params }: { params: Params }) {

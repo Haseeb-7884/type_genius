@@ -159,6 +159,15 @@ export function DashboardClient() {
         </div>
       </div>
 
+      <div className="ud-panel">
+        <div className="ud-panel-header">
+          <span className="ud-panel-title">Personal Best Progress</span>
+        </div>
+        <div className="ud-panel-body">
+          <PersonalBestChart results={chronological} />
+        </div>
+      </div>
+
       <div className="ud-grid-2">
         <div className="ud-panel" style={{ marginBottom: 0 }}>
           <div className="ud-panel-header">
@@ -218,18 +227,21 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function WpmTrendChart({ results }: { results: TestResult[] }) {
-  if (results.length < 2) {
-    return <p className="sub" style={{ fontSize: 13, margin: 0 }}>Take a few more tests to see a trend line.</p>;
+// Shared renderer for both the raw WPM Trend panel and the Personal Best
+// Progress panel below (Phase 1, item 4 — "a personal-best history graph
+// beyond the current trend line") — same axes/gridline treatment, just a
+// different values array and stroke color per caller.
+function LineChart({ values, color, ariaLabel, emptyLabel }: { values: number[]; color: string; ariaLabel: string; emptyLabel: string }) {
+  if (values.length < 2) {
+    return <p className="sub" style={{ fontSize: 13, margin: 0 }}>{emptyLabel}</p>;
   }
   const width = 600;
   const height = 160;
   const padding = 20;
-  const values = results.map((r) => r.wpm);
   const max = Math.max(...values, 1);
   const min = Math.min(...values, 0);
   const range = Math.max(max - min, 1);
-  const step = (width - padding * 2) / (results.length - 1);
+  const step = (width - padding * 2) / (values.length - 1);
 
   const points = values.map((v, i) => {
     const x = padding + i * step;
@@ -238,7 +250,7 @@ function WpmTrendChart({ results }: { results: TestResult[] }) {
   });
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "auto" }} role="img" aria-label="WPM trend chart">
+    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "auto" }} role="img" aria-label={ariaLabel}>
       {[0, 0.5, 1].map((f) => (
         <line
           key={f}
@@ -250,10 +262,40 @@ function WpmTrendChart({ results }: { results: TestResult[] }) {
           strokeWidth={1}
         />
       ))}
-      <polyline points={points.join(" ")} fill="none" stroke="var(--brand)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={points.join(" ")} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
       <text x={padding} y={14} fontSize={11} fill="var(--muted)">{max} WPM</text>
       <text x={padding} y={height - 6} fontSize={11} fill="var(--muted)">{min} WPM</text>
     </svg>
+  );
+}
+
+function WpmTrendChart({ results }: { results: TestResult[] }) {
+  return (
+    <LineChart
+      values={results.map((r) => r.wpm)}
+      color="var(--brand)"
+      ariaLabel="WPM trend chart"
+      emptyLabel="Take a few more tests to see a trend line."
+    />
+  );
+}
+
+// Running best-ever WPM at each point in the full history, not just the
+// last 20 like the trend line — a staircase that only ever goes up, so it
+// reads as pure progress instead of session-to-session noise.
+function PersonalBestChart({ results }: { results: TestResult[] }) {
+  const values = results.reduce<number[]>((acc, r) => {
+    const prevBest = acc.length ? acc[acc.length - 1] : 0;
+    acc.push(Math.max(prevBest, r.wpm));
+    return acc;
+  }, []);
+  return (
+    <LineChart
+      values={values}
+      color="var(--good)"
+      ariaLabel="Personal best WPM progress chart"
+      emptyLabel="Take a few more tests to see your best-WPM progress."
+    />
   );
 }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Typing Guide",
   description: "A practical guide to improving your typing speed and accuracy with TypeGenius.",
+  alternates: { canonical: "/guide" },
 };
 
 const SECTIONS = [

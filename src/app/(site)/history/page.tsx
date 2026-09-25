@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "History",
   description:
     "Every typing test result saved on this device, with a mode filter, CSV export and the option to clear your history.",
+  alternates: { canonical: "/history" },
 };
 
 export default function HistoryPage() {
