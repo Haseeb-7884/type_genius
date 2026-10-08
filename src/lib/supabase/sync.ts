@@ -5,7 +5,8 @@ import { getCustomTests, mergeRemoteCustomTests } from "@/lib/storage/custom-tes
 import { getCertificates, mergeRemoteCertificates } from "@/lib/storage/certificates";
 import { getAllGameStats, mergeRemoteGameStats, type LocalGameStat } from "@/lib/storage/game-stats";
 import { getSettings, mergeRemoteSettings } from "@/lib/storage/settings";
-import { xpForGamePlay, xpForResult, xpForResults } from "@/lib/xp";
+import { xpForGamePlay, xpForRace, xpForResult, xpForResults } from "@/lib/xp";
+import type { RaceHistoryEntry } from "@/lib/races/history";
 import type { AppSettings, Certificate, CustomTest, TestResult } from "@/lib/types";
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -252,6 +253,40 @@ export async function pushGameStat(
     }
   } catch {
     // Best-effort.
+  }
+}
+
+/**
+ * Fire-and-forget: record one finished live race for the signed-in player
+ * (supabase/migrations/0007_race_results.sql). XP is only paid when the
+ * insert actually lands — the (race_id, user_id) unique constraint turns a
+ * retried push into a no-op instead of a second payout. Race results go to
+ * their own table, never `results`, so self-reported race speeds can't leak
+ * into the leaderboard or certificates (see that migration's comment).
+ */
+export async function pushRaceResult(entry: RaceHistoryEntry, displayName: string): Promise<void> {
+  const userId = await getSignedInUserId();
+  if (!userId) return;
+  try {
+    const supabase = createClient();
+    const { error } = await supabase.from("race_results").insert({
+      race_id: entry.raceId,
+      user_id: userId,
+      display_name: displayName.slice(0, 40),
+      placement: entry.placement,
+      player_count: entry.playerCount,
+      finished: entry.finished,
+      wpm: entry.wpm,
+      accuracy: entry.accuracy,
+      net_wpm: entry.netWpm,
+      finish_ms: entry.finishMs,
+      created_at: entry.createdAt,
+    });
+    if (error) return;
+    await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForRace(entry) });
+    await supabase.rpc("record_practice_activity");
+  } catch {
+    // Best-effort — the result is already in this device's local race history.
   }
 }
 

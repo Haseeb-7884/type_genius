@@ -41,8 +41,6 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
   {
     label: "Phase 2 · Competitive",
     items: [
-      { label: "Live Races", description: "Live multiplayer typing races between signed-in users." },
-      { label: "Matchmaking", description: "Skill-based (ELO-style) matchmaking for race opponents." },
       {
         label: "Global Leaderboards",
         description:

@@ -262,3 +262,14 @@ export function HelpCircleIcon(props: IconProps) {
     </Icon>
   );
 }
+
+// Live Races nav entry (lib/nav.ts, dashboard/user-nav.ts) — a pole with a
+// pennant, the same flag shape racing uses for start/finish.
+export function FlagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <line x1="5" y1="21" x2="5" y2="3" />
+      <path d="M5 4h12l-2.5 4L17 12H5" />
+    </Icon>
+  );
+}

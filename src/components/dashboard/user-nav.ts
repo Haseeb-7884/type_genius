@@ -10,6 +10,7 @@ import {
   AwardIcon,
   TrophyIcon,
   GamepadIcon,
+  FlagIcon,
   SettingsIcon,
   ClockIcon,
   type IconProps,
@@ -66,7 +67,10 @@ export const USER_NAV_GROUPS: UserNavGroup[] = [
   },
   {
     label: "Arcade",
-    items: [{ href: "/dashboard/games", label: "Games", icon: GamepadIcon }],
+    items: [
+      { href: "/dashboard/games", label: "Games", icon: GamepadIcon },
+      { href: "/dashboard/races", label: "Live Races", icon: FlagIcon },
+    ],
   },
   {
     label: "Account",

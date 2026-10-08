@@ -30,3 +30,15 @@ export function xpForResults(results: Pick<TestResult, "wpm" | "accuracy">[]): n
 export function xpForGamePlay(score: number): number {
   return Math.max(1, Math.round(Math.max(0, score) / 5));
 }
+
+/**
+ * XP earned from one live race. Showing up always pays; a faster run and a
+ * podium finish pay more. A race you didn't finish (disconnected, timed out)
+ * earns a small consolation so leaving mid-race is never the XP-optimal move
+ * against finishing slowly.
+ */
+export function xpForRace(race: { placement: number; finished: boolean; wpm: number }): number {
+  if (!race.finished) return 3;
+  const podium = race.placement === 1 ? 20 : race.placement === 2 ? 10 : race.placement === 3 ? 5 : 0;
+  return 10 + Math.round(Math.max(0, race.wpm) / 10) + podium;
+}
