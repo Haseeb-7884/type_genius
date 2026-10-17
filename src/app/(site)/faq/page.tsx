@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Do I need an account?",
-    a: "No. Every feature — tests, practice, games, dashboard, certificates — works fully signed out, saved to this device automatically. Creating a free account additionally syncs everything across your devices. A real multi-student leaderboard is a separate, later build.",
+    a: "No. Every feature — tests, practice, games, dashboard, certificates — works fully signed out, saved to this device automatically. Creating a free account additionally syncs everything across your devices and lets you join the public leaderboards.",
   },
   {
     q: "Where is my data stored?",
@@ -20,8 +20,8 @@ const FAQS = [
     a: "Reach 40+ WPM on any completed test, then visit the Certificates page and click \"Generate Certificate.\" It downloads as a PDF instantly — no account required. Signed-in certificates can also be verified from any device on the Verify page.",
   },
   {
-    q: "Why does the Leaderboard only show my own runs?",
-    a: "The Leaderboard currently ranks your own best runs (synced across your devices if you're signed in) — a real multi-student leaderboard, comparing everyone's scores, is a separate feature that hasn't been built yet.",
+    q: "How do the leaderboards work?",
+    a: "There are two boards — typing speed (best net WPM, with all-time, monthly and weekly views) and race rating — each worldwide or per country. You only appear if you sign in and choose to join, under a public nickname you pick; your real name and email are never shown, and you can leave any time. Your own best runs are always listed on the Leaderboard page, whether or not you join.",
   },
   {
     q: "Can I use my own text for practice?",

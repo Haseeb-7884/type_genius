@@ -6,9 +6,8 @@ import Link from "next/link";
 // ─── Data ───────────────────────────────────────────────────────────────────
 // Every number and claim here is real: it mirrors lib/nav.ts, lib/games/catalog.ts
 // and lib/types.ts (CERTIFICATE_WPM_THRESHOLD). No invented user counts or
-// rankings — this app is guest-only with no backend leaderboard yet, and the
-// rest of the site is careful about that (see the Leaderboard/FAQ pages), so
-// the home page stays honest too.
+// rankings — real leaderboards exist now but are opt-in (see the Leaderboard
+// page), so the home page shows no made-up players or scores and stays honest.
 
 const DEMO_SENTENCE = "The quick brown fox jumps over the lazy dog near the riverbank.";
 

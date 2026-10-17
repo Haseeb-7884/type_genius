@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LeaderboardClient } from "@/components/leaderboard/leaderboard-client";
 
 export const metadata: Metadata = {
-  title: "Leaderboard",
-  description: "Your best typing runs, ranked. Full cross-student rankings arrive with accounts.",
+  title: "Typing Leaderboards — Global & Country Rankings",
+  description: "See how your typing speed and race rating rank worldwide or in your own country. Join with a public nickname — all-time, monthly and weekly boards.",
 };
 
 // See app/dashboard/test/page.tsx's comment.

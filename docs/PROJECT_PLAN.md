@@ -31,7 +31,8 @@ on sign-in from a second device. Concretely, live today:
   Practice drills, structured Lessons, Custom Tests (full CRUD), Dashboard
   (WPM trend, keyboard heatmap, streaks, XP, achievements, daily
   challenge), Certificates (client-side PDF + code verification), History
-  (filter + CSV export), a personal Leaderboard, Settings, and 4 of the 21
+  (filter + CSV export), a personal Leaderboard (since extended to the public
+  global/per-country boards — see 2.7), Settings, and 4 of the 21
   catalogued arcade games (Word Rush, Letter Rain, Math Sprint, Memory
   Matrix — the rest are honestly labeled "coming soon", never a dead link).
 - Accounts: email/password sign-up/sign-in, password reset, a session-
@@ -72,8 +73,7 @@ on sign-in from a second device. Concretely, live today:
   (`src/app/dashboard/dashboard.css`) instead of the marketing site's
   card styles. UI-first: every linked page already fully works; only the
   Roadmap page's cards are UI-only placeholders for what's not built yet.
-- What's explicitly *not* built yet: a real multi-student leaderboard (the
-  current Leaderboard only ranks your own runs), the Per-Game Level
+- What's explicitly *not* built yet: the Per-Game Level
   Progression and Advanced Test Customization items below, 17 of the 21
   arcade games, classroom/exam features, and everything else in the
   roadmap below.
@@ -113,7 +113,9 @@ Word Rush, Typing Grand Prix, Zombie Typist, Type Invaders, Word Snake, Typing F
 - Streaks (consecutive practice days), XP, achievements/milestones, daily challenge with completion state.
 
 ### 2.7 Leaderboard
-- Real, multi-user ranked leaderboard — not yet built. The `leaderboard` SQL view (`supabase/migrations/0001_init.sql`) already exists for this; only the UI query is missing. Currently ranks only the signed-in user's own runs.
+- Public, opt-in leaderboards at `/leaderboard` and `/dashboard/leaderboard` (Phase 2 item 7, built — see section 5). Two boards: **Typing speed** (each player's best net WPM; All-time / Monthly = last 30 days / Weekly = last 7 days) and **Race rating** (all-time Elo from live races), each worldwide or filtered to one country, with a "your rank" card that shows your place even when you're outside the top 100.
+- Nobody appears until they press "Join the leaderboard" and choose a **public nickname + country**; the account's real name, email and avatar are never published, and "Leave leaderboard" hides the player again immediately.
+- The page also keeps the original **personal bests** list (your own top runs, from this device / synced account) underneath, which is all a guest sees of their own data.
 
 ### 2.8 Certificates
 - Threshold: 40+ WPM on a completed test unlocks eligibility.
@@ -142,7 +144,7 @@ Word Rush, Typing Grand Prix, Zombie Typist, Type Invaders, Word Snake, Typing F
 ## 3. Non-functional / technical requirements
 
 - **Framework:** Next.js (App Router) + TypeScript.
-- **Backend/DB:** Supabase (Postgres), Row Level Security policies — users see only their own results/certificates/custom tests/game stats; certificates and (eventually) the leaderboard are publicly readable by design.
+- **Backend/DB:** Supabase (Postgres), Row Level Security policies — users see only their own results/certificates/custom tests/game stats; certificates are publicly readable by design, and the leaderboards are exposed only through opt-in `security definer` functions (`0009`) that return a nickname, country and score — never a raw `results` row or an account id.
 - **Styling:** Tailwind CSS v4 alongside the legacy app's ported CSS-variable design tokens (`--bg`, `--brand`, `--good`, `--bad`, etc.) so the visual identity carries forward.
 - **State management:** React state/context/hooks per component tree — no global mutable state object, no inline `onclick` string handlers.
 - **Code organization:** feature-based folders (`app/`, `components/`, `lib/supabase`, `lib/storage`, `types.ts`) — one concern per file.
@@ -153,7 +155,7 @@ Word Rush, Typing Grand Prix, Zombie Typist, Type Invaders, Word Snake, Typing F
 
 Defined in `supabase/migrations/`, applied in order — never edit a migration once it's deployed; every schema change gets a new numbered file.
 
-- **`0001_init.sql`** — `profiles`, `results`, `custom_tests`, `certificates`, `game_stats`, plus the `leaderboard` view and the `handle_new_user()` trigger that auto-creates a profile row on signup.
+- **`0001_init.sql`** — `profiles`, `results`, `custom_tests`, `certificates`, `game_stats`, plus the original `leaderboard` view (dropped again by `0009`) and the `handle_new_user()` trigger that auto-creates a profile row on signup.
 - **`0002_profile_typing_hints.sql`** — adds `profiles.typing_hints` (missed in 0001) and `certificates.holder_name` (so a certificate issued on one device still shows the right name on another).
 - **`0003_admin_role.sql`** — adds `profiles.role`, locks it (and the column-level UPDATE grant on `profiles` generally) down to a fixed allowlist so a signed-in user can only ever update their own display/settings columns, never `role`/`xp`/`streak_count` directly.
 - **`0004_grants.sql`** — fixes missing base table-level GRANTs that RLS policies alone don't provide (`authenticated`/`anon` couldn't reach several tables at all until this ran).
@@ -161,6 +163,7 @@ Defined in `supabase/migrations/`, applied in order — never edit a migration o
 - **`0006_game_levels.sql`** — adds `game_stats.unlocked_level` (per-game level progression, item 3). Run in the SQL Editor to sync it across devices.
 - **`0007_race_results.sql`** — `race_results`: each signed-in player's own finished live race (item 5), deliberately separate from `results` so self-reported race speeds can't reach the leaderboard or certificates.
 - **`0008_race_ratings.sql`** — `race_ratings` (one rating row per player, select-own), `race_rating_events` (one row per race per player so a retried call can't apply twice) and `apply_race_rating()`, the only way a rating changes (item 6). Not dependent on 0007.
+- **`0009_leaderboards.sql`** — the public leaderboards (item 7). Adds `profiles.leaderboard_opt_in` / `leaderboard_name` / `country` (changed only through `set_leaderboard_profile()`, which validates the nickname and country — they are deliberately *not* in the column-level UPDATE allowlist from 0003), the internal `leaderboard_ranked()` and the public `get_leaderboard()`, `get_my_leaderboard_rank()` and `get_leaderboard_countries()`. It also **closes two privacy holes from 0001/0004**: the "leaderboard rows are publicly readable" policy that let anyone with the anon key read every raw `results` row (and anon's SELECT on `results`), and the old `leaderboard` view that published every user's real display name and avatar with no consent. Requires `0008`; safe to re-run.
 
 `src/lib/types.ts` mirrors this schema in TypeScript — keep both in sync on every future migration.
 
@@ -178,7 +181,8 @@ Highest priority: every later phase depends on real accounts and a shared progre
 ### Phase 2 — Competitive Layer
 5. **Live Multiplayer Typing Races — built, pending one SQL migration.** Serverless on Supabase Realtime (Broadcast + Presence), so there is no game server to host: players join one shared lobby channel, every client sorts the same Presence list to agree on a leader (earliest joiner), the leader broadcasts `race:start` (text + up to 5 players) after a short grace period, and each racer then streams their own progress on a per-race channel while every client ranks the same messages. Quick Race lobby only, guests (nickname) and signed-in users. `src/lib/races` holds the protocol (`client.ts`), pure rules (`engine.ts`, `typer.ts`), and two interchangeable transports (`supabase-transport.ts`, plus a same-browser `local-transport.ts` used when Supabase isn't configured or `NEXT_PUBLIC_RACE_TRANSPORT=local`). UI is `components/races/*` at `/races` and `/dashboard/races`. `0007_race_results.sql` stores each signed-in player's own result (kept out of `results` on purpose so self-reported race speeds can't reach the leaderboard or certificates). Known limit: speeds are self-reported — only a cheap clamp until the anti-cheat item (8). Private rooms and bot opponents were deliberately left out of this step.
 6. **Skill-Based Race Matchmaking (ELO-style) — built, pending one SQL migration.** Everyone has a rating (start 1000, floor 100, ceiling 3000): guests on-device (`tg_guest_race_rating_v1`), signed-in players on their account (`race_ratings`, kept in sync by `useRaceRating`). The rating is Elo generalised to 2–5 players (`src/lib/races/rating.ts`): each race is scored as a set of duels — beat an opponent 1, draw 0.5, lose 0 — and the change is K × the average of (result − expected), with K 40 for the first 10 races ("provisional") and 24 after. Only opponents who actually typed count; finishing beats not finishing, two finishers are ordered by time, two players who both ran out of time draw, and **leaving after GO is a forfeit** scored as a loss against everyone (an opponent's disconnect is deliberately *not* a free win, because each browser infers "left" from its own Presence view). Matching is still serverless (`matchmaking.ts`): every waiting player publishes `{rating, games}` with Presence, every client runs the same grouping over the same list, and each group's longest-waiting member leads it. Two players can race when their rating gap fits inside **both** their search bands; a band starts at ±150 and widens by 75 every 4 s until after 30 s anyone matches (so a small player base never strands anybody), and groups require every *pair* to fit, not just the anchor. One queue, every counted race is rated. `0008_race_ratings.sql` adds `race_ratings` (select-own) + `race_rating_events` (idempotency) + `apply_race_rating()` — the only way a rating changes, `security definer`, using the stored rating rather than a browser-supplied one — and its maths mirrors `rating.ts` exactly (verified against 400 random races). **Run `0008_race_ratings.sql` in the Supabase SQL Editor** to sync signed-in ratings across devices; until then signed-in players keep a device-local rating and the UI says so. A guest's device rating is intentionally *not* copied into a new account (it's editable localStorage) — signing up starts at 1000. Known limit, same as the races: opponents' ratings and results are browser-reported, so ratings are only as trustworthy as self-reported races until the anti-cheat item (8).
-   7. Leaderboards — Global & Per-Country (the SQL view already exists; this is the UI + query). 8. Anti-Cheat & Leaderboard Integrity. 9. Adaptive Drilling Engine.
+7. **Leaderboards — Global & Per-Country — built, pending one SQL migration.** Opt-in and consent-first: a signed-in player presses "Join the leaderboard" and picks a public nickname (2–20 characters, no markup or invisible/direction-changing characters, staff-sounding names like "admin" reserved) and a country (ISO 3166-1, 245 entries in `src/lib/leaderboard/countries.ts`, mirrored in SQL); only those and the scores are ever public. Everything is read through `security definer` functions, so no client can read another account's rows. **Typing speed** board = each player's best *net* WPM among runs of 15+ seconds with 90%+ accuracy and net WPM ≤ 250 (future-dated runs ignored), one entry per player, ties broken by accuracy and shown with the same rank. **Race rating** board = Elo rating from `race_ratings` for players with 5+ rated races. Periods (speed board only): All-time, Monthly (rolling 30 days), Weekly (rolling 7 days) — rolling windows rather than calendar ones so a board is never empty on a Monday morning. Region: Worldwide, "My country", or any country that has ranked players (the picker only lists those, with counts). The page returns the top 100 (shown 25 at a time) plus the viewer's own rank wherever it falls. Code: `src/lib/leaderboard/*` (types, `api.ts` RPC wrappers that never throw, `hooks.ts`, `nickname.ts`, `countries.ts`) and `src/components/leaderboard/*` (`leaderboard-client.tsx`, `board-table.tsx`, `join-panel.tsx`, `personal-bests.tsx`). **Run `0009_leaderboards.sql` in the Supabase SQL Editor** (after 0007 and 0008) — until then the boards show a friendly "isn't available" message and joining is disabled, nothing else breaks. Known limit: scores are browser-reported, so the sanity filters above are the only integrity checks until item 8. No nickname moderation tooling yet (an admin can edit `profiles.leaderboard_name` / clear `leaderboard_opt_in` in the Supabase dashboard).
+   8. Anti-Cheat & Leaderboard Integrity. 9. Adaptive Drilling Engine.
 
 ### Phase 3 — Credibility & Institutional Features
 10. Verifiable Certificates (device+account verification already live — this phase extends it further). 11. Classroom/Teacher Mode. 12. Exam-Simulation Mode. 13. Code-Typing Mode.

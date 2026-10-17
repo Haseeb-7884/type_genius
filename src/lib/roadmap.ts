@@ -41,11 +41,6 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
   {
     label: "Phase 2 · Competitive",
     items: [
-      {
-        label: "Global Leaderboards",
-        description:
-          "A real global and per-country leaderboard — the SQL view already exists; this is the public UI and query on top of it.",
-      },
       { label: "Anti-Cheat", description: "Anti-cheat and leaderboard integrity checks so ranked results can be trusted." },
       { label: "Adaptive Drilling", description: "An adaptive drilling engine that targets each student's specific weak keys and words." },
     ],

@@ -13,7 +13,8 @@ engine (Timed Text + Word Mode), practice drills, structured lessons, a
 2-minute benchmark, custom tests (full CRUD), a dashboard (WPM trend,
 keyboard error heatmap, streaks, XP, achievements, daily challenge),
 certificates (client-side PDF generation + code verification), history with
-CSV export, a personal leaderboard, and 4 playable arcade games (17 more
+CSV export, opt-in global and per-country leaderboards (typing speed and race
+rating), and 4 playable arcade games (17 more
 catalogued as "coming soon").
 
 **`/dashboard` is now a full app-shell dashboard** (sidebar + topbar), the
@@ -88,8 +89,8 @@ src/
   proxy.ts                Next.js 16's middleware.ts replacement — refreshes the
                           Supabase session cookie on every request
 supabase/
-  migrations/             0001_init.sql (full schema, RLS, leaderboard view) through
-                          0005_xp_streak_functions.sql — run all five, in order
+  migrations/             0001_init.sql (full schema, RLS) through
+                          0009_leaderboards.sql — run all nine, in order
 docs/
   PROJECT_PLAN.md        Full requirements, current status, and the roadmap
 ```
