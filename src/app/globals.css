@@ -11,7 +11,7 @@
   --bg: #f5f8fc;
   --card: #ffffff;
   --text: #0f172a;
-  --muted: #64748b;
+  --muted: #566579;
   --line: #e2e8f0;
   --brand: #2563eb;
   --brand2: #1d4ed8;
@@ -20,6 +20,15 @@
   --bad: #dc2626;
   --gold: #b4822d;
   --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+
+  /* Home redesign tokens (docs/HOME_REDESIGN.md). *-text variants are the
+     text-safe versions of brand / good / gold on either theme's surface. */
+  --surface-2: #f1f5f9;
+  --brand-hover: #1d4ed8;
+  --brand-text: #2563eb;
+  --good-text: #15803d;
+  --gold-text: #a16f1f;
+  --icon-accent: #3b82f6;
 
   /* Inter, site-wide — the same family the admin dashboard uses (see
      app/admin/admin.css), so the whole product reads as one system rather
@@ -57,6 +66,11 @@
   --line: #22314d;
   --soft: #16233f;
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  --surface-2: #0c1527;
+  --brand-hover: #3b82f6;
+  --brand-text: #7db0ff;
+  --good-text: #4ade80;
+  --gold-text: #e3b25e;
 }
 
 /* Settings page toggle: stronger borders and darker muted text for anyone
@@ -113,9 +127,14 @@ h4 {
 }
 
 .wrap {
-  max-width: 1180px;
+  /* Same width + gutters as the site header, footer and Home (1240px /
+     32px) so every page lines up with the chrome. */
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 clamp(20px, 5vw, 40px);
+  padding: 0 clamp(16px, 4vw, 32px);
+  /* Landscape phones with a notch (needs viewport-fit=cover, see layout.tsx). */
+  padding-left: max(clamp(16px, 4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 32px), env(safe-area-inset-right, 0px));
 }
 
 /* Vertical rhythm for stacked landing-page sections — this is the fix for
@@ -208,548 +227,6 @@ h4 {
 
 .mono {
   font-family: var(--font-mono);
-}
-
-/* ─── Site header (components/layout/header.tsx) ────────────────────────
-   Two real layouts, not one flex row trying to be both — everything
-   responsive here lives in this @media rule, never in an inline style,
-   because inline styles can't express a breakpoint. Desktop (≥960px):
-   logo, "Typing Test" standalone, three click-to-open dropdown menus, then
-   actions pinned to the far right. Below 960px the nav and actions column
-   disappear entirely and a hamburger opens the off-canvas drawer at the
-   bottom of this section — the same fixed-panel/translateX/backdrop
-   pattern as the user dashboard sidebar (dashboard/dashboard.css), so both
-   "slide out" experiences on the site match. */
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.site-header-inner {
-  min-height: 68px;
-  padding: 10px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.site-header-logo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 900;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-.site-header-logo-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  flex-shrink: 0;
-}
-
-.site-header-nav {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-}
-
-/* Shared by the standalone "Typing Test" link and the three dropdown
-   trigger buttons, so a <button> reads identically to a <Link> here. */
-.site-header-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.site-header-link:hover {
-  background: var(--soft);
-  color: var(--brand);
-}
-
-.site-header-link.is-active {
-  font-weight: 800;
-  color: var(--brand);
-  background: var(--soft);
-}
-
-.site-header-chevron {
-  transition: transform 0.15s ease;
-}
-
-.site-header-chevron.is-open {
-  transform: rotate(180deg);
-}
-
-.site-header-dropdown {
-  position: relative;
-}
-
-.site-header-dropdown-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 210px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 40;
-}
-
-.site-header-dropdown-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.site-header-dropdown-link svg {
-  flex-shrink: 0;
-  color: var(--muted);
-}
-
-.site-header-dropdown-link:hover,
-.site-header-dropdown-link.is-active {
-  background: var(--soft);
-  color: var(--brand);
-}
-
-.site-header-dropdown-link:hover svg,
-.site-header-dropdown-link.is-active svg {
-  color: var(--brand);
-}
-
-.site-header-dropdown-link.is-active {
-  font-weight: 800;
-}
-
-.site-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.site-header-dashboard-btn {
-  font-size: 13px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.site-header-menu-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 8px;
-  color: var(--text);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.site-header-drawer {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: min(320px, 86vw);
-  z-index: 70;
-  background: var(--card);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(-100%);
-  transition: transform 0.2s ease;
-  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.25);
-}
-
-.site-header-drawer.is-open {
-  transform: translateX(0);
-}
-
-.site-header-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
-}
-
-.site-header-drawer-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 8px;
-  color: var(--text);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.site-header-drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 14px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.site-header-drawer-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.site-header-drawer-link svg {
-  flex-shrink: 0;
-  color: var(--muted);
-}
-
-.site-header-drawer-link:hover,
-.site-header-drawer-link.is-active,
-.site-header-drawer-link.is-featured {
-  background: var(--soft);
-  color: var(--brand);
-}
-
-.site-header-drawer-link:hover svg,
-.site-header-drawer-link.is-active svg,
-.site-header-drawer-link.is-featured svg {
-  color: var(--brand);
-}
-
-.site-header-drawer-link.is-featured {
-  font-weight: 800;
-  margin-bottom: 10px;
-}
-
-.site-header-drawer-section {
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.site-header-drawer-section:first-of-type {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-
-.site-header-drawer-section-title {
-  font-size: 11.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  padding: 6px 12px 8px;
-}
-
-.site-header-drawer-footer {
-  flex-shrink: 0;
-  border-top: 1px solid var(--line);
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.site-header-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  z-index: 60;
-}
-
-@media (min-width: 961px) {
-  .site-header-drawer,
-  .site-header-drawer-backdrop {
-    display: none;
-  }
-}
-
-@media (max-width: 960px) {
-  .site-header-nav,
-  .site-header-actions {
-    display: none;
-  }
-
-  .site-header-menu-btn {
-    display: inline-flex;
-  }
-}
-
-/* ─── Site footer (components/layout/footer.tsx) ────────────────────────
-   Columns are generated from lib/nav.ts's NAV_ITEMS groups — see that
-   component for why — so this is pure layout, no per-link styling. */
-
-.site-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 60px;
-  background: var(--card);
-}
-
-.site-footer-grid {
-  padding: 44px 0 28px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 32px;
-}
-
-.site-footer-brand {
-  max-width: 280px;
-}
-
-.site-footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 900;
-  font-size: 18px;
-  margin-bottom: 10px;
-}
-
-.site-footer-logo-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  flex-shrink: 0;
-}
-
-.site-footer-tagline {
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.site-footer-col-title {
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-
-.site-footer-links {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.site-footer-link {
-  font-size: 13.5px;
-}
-
-.site-footer-bottom-border {
-  border-top: 1px solid var(--line);
-}
-
-.site-footer-bottom {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 12.5px;
-  padding: 16px 0;
-}
-
-/* ─── Home page (hp-) ────────────────────────────────────────────────────
-   The home page is a self-contained, always-dark, high-motion landing
-   experience — deliberately its own visual system (fixed dark palette,
-   glass/glow effects) rather than following the light/dark toggle the rest
-   of the app uses. Everything below is scoped with an hp- prefix so it
-   can never collide with the shared .card/.btn/.pill system used on every
-   other page. */
-
-.hp-root {
-  background: #0b1220;
-  color: #e2e8f0;
-  overflow-x: hidden;
-}
-
-@keyframes hp-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-@keyframes hp-float-up {
-  0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
-  100% { transform: translateY(-120px) rotate(15deg); opacity: 0; }
-}
-@keyframes hp-pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6), 0 0 80px rgba(34, 211, 238, 0.2); }
-}
-@keyframes hp-slide-up {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes hp-shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-@keyframes hp-tilt {
-  0%, 100% { transform: rotateX(8deg) rotateY(-12deg) rotateZ(-2deg); }
-  50% { transform: rotateX(10deg) rotateY(-8deg) rotateZ(-1deg); }
-}
-@keyframes hp-falling-letter {
-  0% { transform: translateY(-20px); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(120px); opacity: 0; }
-}
-@keyframes hp-word-flash {
-  0%, 100% { opacity: 0.4; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1); }
-}
-@keyframes hp-radar-ping {
-  0% { transform: scale(0.5); opacity: 1; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-
-.hp-caret-blink { animation: hp-blink 1s step-end infinite; }
-.hp-pulse-glow { animation: hp-pulse-glow 2s ease-in-out infinite; }
-.hp-tilt-anim { animation: hp-tilt 4s ease-in-out infinite; transform-style: preserve-3d; }
-.hp-slide-up-anim { animation: hp-slide-up 0.6s ease-out both; }
-
-.hp-glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.hp-glass-strong {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.hp-text-gradient {
-  background: linear-gradient(135deg, #2563eb, #7c3aed, #22d3ee);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: hp-shimmer 4s linear infinite;
-}
-.hp-text-gradient-gold {
-  background: linear-gradient(135deg, #b4822d, #f0c060, #b4822d);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: hp-shimmer 3s linear infinite;
-}
-
-.hp-hero-bg {
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37, 99, 235, 0.25) 0%, transparent 60%),
-              radial-gradient(ellipse 60% 40% at 80% 20%, rgba(124, 58, 237, 0.2) 0%, transparent 50%),
-              radial-gradient(ellipse 40% 60% at 20% 80%, rgba(34, 211, 238, 0.1) 0%, transparent 50%),
-              #0b1220;
-}
-
-.hp-btn-primary {
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-}
-.hp-btn-primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.hp-btn-primary:hover::after { opacity: 1; }
-.hp-btn-primary:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 8px 30px rgba(37, 99, 235, 0.5), 0 0 60px rgba(124, 58, 237, 0.3);
-}
-.hp-btn-primary:active { transform: translateY(0) scale(0.98); }
-
-.hp-card-hover { transition: all 0.3s ease; }
-.hp-card-hover:hover {
-  transform: translateY(-6px) scale(1.02);
-  border-color: rgba(34, 211, 238, 0.4) !important;
-  box-shadow: 0 20px 60px rgba(34, 211, 238, 0.15), 0 0 40px rgba(34, 211, 238, 0.1);
-}
-
-.hp-floating-widget {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 50;
-  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@media (max-width: 720px) {
-  .hp-floating-widget { display: none; }
-  .hp-nav-links { display: none !important; }
-  .hp-cert-grid { grid-template-columns: 1fr !important; }
 }
 
 /* ─── Auth pages (login, signup, forgot-password, update-password) ─────
@@ -1180,5 +657,31 @@ h4 {
   .lb-table th,
   .lb-table td {
     padding: 10px 10px;
+  }
+}
+
+/* ── Small screens / touch ───────────────────────────────────────────── */
+
+html {
+  /* Stops iOS from inflating text after a rotation. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+summary,
+label,
+select,
+[role="button"] {
+  /* No double-tap-to-zoom delay on controls. */
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  a,
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--brand) 18%, transparent);
   }
 }

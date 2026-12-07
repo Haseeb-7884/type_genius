@@ -11,6 +11,7 @@ import {
   TrophyIcon,
   GamepadIcon,
   FlagIcon,
+  SparkIcon,
   SettingsIcon,
   ClockIcon,
   type IconProps,
@@ -52,6 +53,7 @@ export const USER_NAV_GROUPS: UserNavGroup[] = [
     items: [
       { href: "/dashboard/test", label: "Typing Test", icon: KeyboardIcon },
       { href: "/dashboard/practice", label: "Practice", icon: TargetIcon },
+      { href: "/dashboard/smart-practice", label: "Smart Practice", icon: SparkIcon },
       { href: "/dashboard/lessons", label: "Lessons", icon: BookIcon },
       { href: "/dashboard/benchmark", label: "Benchmark", icon: TimerIcon },
       { href: "/dashboard/custom", label: "Custom Tests", icon: FileTextIcon },

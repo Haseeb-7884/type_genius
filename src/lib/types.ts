@@ -14,7 +14,13 @@ export interface TestResult {
   mode: TestMode;
   errorMap?: Record<string, number>;
   isBenchmark?: boolean;
+  /** Where the text came from. Only "test" and "benchmark" runs can rank; custom texts and Practice drills never do. */
+  source?: "test" | "benchmark" | "custom";
   createdAt?: string;
+  /** Set once the account has checked the run (lib/anticheat): true = counts for rankings. Absent on guests' unsent results. */
+  verified?: boolean;
+  /** Why a run was not verified (reason codes, see lib/anticheat/verdict.ts). */
+  flags?: string[];
 }
 
 export type UserRole = "user" | "admin";

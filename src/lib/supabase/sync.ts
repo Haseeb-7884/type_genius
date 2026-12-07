@@ -1,10 +1,13 @@
 import { createClient } from "./client";
 import { isSupabaseConfigured } from "./config";
-import { getGuestResults, mergeRemoteResults } from "@/lib/typing/guest-storage";
+import { applyResultVerdicts, getGuestResults, mergeRemoteResults } from "@/lib/typing/guest-storage";
+import { dropPendingProofs, getPendingProof } from "@/lib/anticheat/proof-store";
+import type { ResultVerdict } from "@/lib/anticheat/verdict";
 import { getCustomTests, mergeRemoteCustomTests } from "@/lib/storage/custom-tests";
 import { getCertificates, mergeRemoteCertificates } from "@/lib/storage/certificates";
 import { getAllGameStats, mergeRemoteGameStats, type LocalGameStat } from "@/lib/storage/game-stats";
 import { getSettings, mergeRemoteSettings } from "@/lib/storage/settings";
+import { syncDrillStats } from "@/lib/drills/store";
 import { xpForGamePlay, xpForRace, xpForResult, xpForResults } from "@/lib/xp";
 import type { RaceHistoryEntry } from "@/lib/races/history";
 import type { AppSettings, Certificate, CustomTest, TestResult } from "@/lib/types";
@@ -37,6 +40,7 @@ async function getSignedInUserId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
+/** The pre-0010 row shape: only used when the anti-cheat migration isn't installed yet. */
 function toResultRow(userId: string, r: TestResult) {
   return {
     id: r.id,
@@ -52,6 +56,24 @@ function toResultRow(userId: string, r: TestResult) {
   };
 }
 
+/** One result as submit_results() takes it: the numbers plus the keystroke
+ * proof saved with it (lib/anticheat), if this device still has one. */
+function toSubmitItem(r: TestResult) {
+  return {
+    id: r.id,
+    wpm: r.wpm,
+    accuracy: r.accuracy,
+    net_wpm: r.netWpm,
+    duration_seconds: r.durationSeconds,
+    mode: r.mode,
+    error_map: r.errorMap ?? {},
+    is_benchmark: r.isBenchmark ?? false,
+    source: r.source ?? (r.isBenchmark ? "benchmark" : "test"),
+    ...(r.createdAt ? { created_at: r.createdAt } : {}),
+    proof: r.id ? getPendingProof(r.id) : null,
+  };
+}
+
 interface ResultRow {
   id: string;
   wpm: number;
@@ -62,6 +84,8 @@ interface ResultRow {
   error_map: Record<string, number> | null;
   is_benchmark: boolean;
   created_at: string;
+  verified?: boolean | null;
+  flags?: string[] | null;
 }
 
 function fromResultRow(row: ResultRow): TestResult {
@@ -75,25 +99,114 @@ function fromResultRow(row: ResultRow): TestResult {
     errorMap: row.error_map ?? {},
     isBenchmark: row.is_benchmark,
     createdAt: row.created_at,
+    ...(typeof row.verified === "boolean" ? { verified: row.verified } : {}),
+    ...(Array.isArray(row.flags) ? { flags: row.flags } : {}),
   };
 }
 
-/** Fire-and-forget: insert one completed test result. Safe to call more
- * than once for the same result (upsert on id). */
-export async function pushResult(result: TestResult): Promise<void> {
-  const userId = await getSignedInUserId();
-  if (!userId || !result.id) return;
+/** What submit_results() said about one result. */
+export interface SubmittedResult {
+  id: string;
+  /** Stored on the account (even if unverified). */
+  accepted: boolean;
+  /** Stored and eligible for rankings. */
+  verified: boolean;
+  reasons: string[];
+}
+
+export type SubmitOutcome =
+  | { status: "ok"; rows: SubmittedResult[] }
+  /** Migration 0010 isn't installed: the results were written the old way, unchecked. */
+  | { status: "legacy" }
+  | { status: "error" };
+
+const SUBMIT_BATCH = 50;
+
+/** PostgREST / Postgres codes for "that database function doesn't exist (yet)". */
+function isMissingFunction(error: { code?: string; message?: string } | null | undefined): boolean {
+  return ["42883", "PGRST202"].includes(error?.code ?? "");
+}
+
+function parseSubmitted(raw: unknown): SubmittedResult | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== "string" || typeof r.accepted !== "boolean") return null;
+  return {
+    id: r.id,
+    accepted: r.accepted,
+    verified: r.verified === true,
+    reasons: Array.isArray(r.reasons) ? r.reasons.filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
+/**
+ * The one way a typing result reaches the account (supabase/migrations/0010_anticheat.sql):
+ * the server checks each result against its keystroke proof and stores it with a
+ * verified flag. Idempotent — resubmitting a stored id just returns its verdict.
+ * Remembers the verdicts on this device and frees proofs the server has seen.
+ */
+async function submitResults(userId: string, results: TestResult[]): Promise<SubmitOutcome> {
+  const items = results.filter((r) => r.id);
+  if (items.length === 0) return { status: "ok", rows: [] };
   try {
     const supabase = createClient();
-    await supabase.from("results").upsert(toResultRow(userId, result), { onConflict: "id" });
-    // Central XP service (src/lib/xp): every signed-in, completed test is
-    // one scoring event. The RPCs — not a plain profiles.update() — are
-    // what's actually allowed to touch xp/streak_count/last_practiced_at;
-    // see 0005_xp_streak_functions.sql for why.
-    await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForResult(result) });
-    await supabase.rpc("record_practice_activity");
+    const rows: SubmittedResult[] = [];
+    for (let i = 0; i < items.length; i += SUBMIT_BATCH) {
+      const chunk = items.slice(i, i + SUBMIT_BATCH);
+      const { data, error } = await supabase.rpc("submit_results", { p_items: chunk.map(toSubmitItem) });
+      if (error) {
+        if (isMissingFunction(error) && rows.length === 0) {
+          const { error: legacyError } = await supabase
+            .from("results")
+            .upsert(items.map((r) => toResultRow(userId, r)), { onConflict: "id" });
+          return legacyError ? { status: "error" } : { status: "legacy" };
+        }
+        return { status: "error" };
+      }
+      for (const raw of Array.isArray(data) ? data : []) {
+        const row = parseSubmitted(raw);
+        if (row) rows.push(row);
+      }
+    }
+    applyResultVerdicts(rows);
+    dropPendingProofs(rows.filter((r) => r.accepted).map((r) => r.id));
+    return { status: "ok", rows };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+function verdictFor(rows: SubmittedResult[], id: string): ResultVerdict {
+  const row = rows.find((r) => r.id === id);
+  if (!row) return { status: "unavailable" };
+  if (!row.accepted) return { status: "rejected", reasons: row.reasons };
+  return row.verified ? { status: "verified" } : { status: "unverified", reasons: row.reasons };
+}
+
+/** Fire-and-forget: send one completed test result to the account. Safe to
+ * call more than once for the same result. Resolves with the server's verdict
+ * (never rejects) so the result screen can say whether the run counts. */
+export async function pushResult(result: TestResult): Promise<ResultVerdict> {
+  if (!isSupabaseConfigured()) return { status: "unavailable" };
+  try {
+    const userId = await getSignedInUserId();
+    if (!userId || !result.id) return { status: "signed_out" };
+    const outcome = await submitResults(userId, [result]);
+    if (outcome.status === "error") return { status: "unavailable" };
+    const stored = outcome.status === "legacy" || outcome.rows.some((r) => r.accepted);
+    if (stored) {
+      const supabase = createClient();
+      // Central XP service (src/lib/xp): every signed-in, completed test is
+      // one scoring event. The RPCs — not a plain profiles.update() — are
+      // what's actually allowed to touch xp/streak_count/last_practiced_at;
+      // see 0005_xp_streak_functions.sql for why.
+      await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForResult(result) });
+      await supabase.rpc("record_practice_activity");
+    }
+    return outcome.status === "legacy" ? { status: "unavailable" } : verdictFor(outcome.rows, result.id);
   } catch {
     // Best-effort — the local copy is already saved either way.
+    return { status: "unavailable" };
   }
 }
 
@@ -172,7 +285,7 @@ function fromCertificateRow(row: CertificateRow): Certificate {
 }
 
 /** Fire-and-forget: issue a certificate. certificates.result_id has a real
- * foreign key to results.id, so the underlying result is upserted first
+ * foreign key to results.id, so the underlying result is submitted first
  * (idempotent — pushResult() already ran when the test finished, this just
  * guarantees the row exists before the certificate references it). */
 export async function pushCertificate(cert: Certificate, sourceResult: TestResult): Promise<void> {
@@ -180,7 +293,7 @@ export async function pushCertificate(cert: Certificate, sourceResult: TestResul
   if (!userId || !cert.id || !sourceResult.id) return;
   try {
     const supabase = createClient();
-    await supabase.from("results").upsert(toResultRow(userId, sourceResult), { onConflict: "id" });
+    await submitResults(userId, [sourceResult]);
     await supabase.from("certificates").upsert(
       {
         id: cert.id,
@@ -258,35 +371,75 @@ export async function pushGameStat(
 
 /**
  * Fire-and-forget: record one finished live race for the signed-in player
- * (supabase/migrations/0007_race_results.sql). XP is only paid when the
- * insert actually lands — the (race_id, user_id) unique constraint turns a
- * retried push into a no-op instead of a second payout. Race results go to
- * their own table, never `results`, so self-reported race speeds can't leak
- * into the leaderboard or certificates (see that migration's comment).
+ * (supabase/migrations/0007_race_results.sql + 0010_anticheat.sql). The
+ * server checks the race's keystroke proof against the claimed speed and
+ * accuracy; XP is only paid when the row is new — the (race_id, user_id)
+ * unique constraint turns a retried push into a no-op instead of a second
+ * payout. Race results go to their own table, never `results`. Resolves with
+ * the verdict (never rejects); a rating gain needs it to be "verified".
  */
-export async function pushRaceResult(entry: RaceHistoryEntry, displayName: string): Promise<void> {
-  const userId = await getSignedInUserId();
-  if (!userId) return;
+export async function pushRaceResult(
+  entry: RaceHistoryEntry,
+  displayName: string,
+  proof: string | null
+): Promise<ResultVerdict> {
+  if (!isSupabaseConfigured()) return { status: "unavailable" };
   try {
+    const userId = await getSignedInUserId();
+    if (!userId) return { status: "signed_out" };
     const supabase = createClient();
-    const { error } = await supabase.from("race_results").insert({
-      race_id: entry.raceId,
-      user_id: userId,
-      display_name: displayName.slice(0, 40),
-      placement: entry.placement,
-      player_count: entry.playerCount,
-      finished: entry.finished,
-      wpm: entry.wpm,
-      accuracy: entry.accuracy,
-      net_wpm: entry.netWpm,
-      finish_ms: entry.finishMs,
-      created_at: entry.createdAt,
+    const { data, error } = await supabase.rpc("submit_race_result", {
+      p_race_id: entry.raceId,
+      p_display_name: displayName.slice(0, 40),
+      p_placement: entry.placement,
+      p_player_count: entry.playerCount,
+      p_finished: entry.finished,
+      p_wpm: entry.wpm,
+      p_accuracy: entry.accuracy,
+      p_net_wpm: entry.netWpm,
+      p_finish_ms: entry.finishMs,
+      p_created_at: entry.createdAt,
+      p_proof: proof,
     });
-    if (error) return;
-    await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForRace(entry) });
-    await supabase.rpc("record_practice_activity");
+    if (error) {
+      if (isMissingFunction(error)) {
+        // Migration 0010 isn't installed: write the row the old way, unchecked.
+        const { error: legacyError } = await supabase.from("race_results").insert({
+          race_id: entry.raceId,
+          user_id: userId,
+          display_name: displayName.slice(0, 40),
+          placement: entry.placement,
+          player_count: entry.playerCount,
+          finished: entry.finished,
+          wpm: entry.wpm,
+          accuracy: entry.accuracy,
+          net_wpm: entry.netWpm,
+          finish_ms: entry.finishMs,
+          created_at: entry.createdAt,
+        });
+        if (!legacyError) {
+          await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForRace(entry) });
+          await supabase.rpc("record_practice_activity");
+        }
+        return { status: "unavailable" };
+      }
+      const message = error.message ?? "";
+      if (message.includes("rate_limited")) return { status: "rejected", reasons: ["rate_limited"] };
+      if (message.includes("invalid_race_result")) return { status: "rejected", reasons: ["invalid"] };
+      return { status: "unavailable" };
+    }
+    const row = (Array.isArray(data) ? data[0] : null) as { inserted?: boolean; verified?: boolean; reasons?: unknown } | null;
+    if (!row) return { status: "unavailable" };
+    if (row.inserted) {
+      await supabase.rpc("increment_profile_xp", { p_xp_delta: xpForRace(entry) });
+      await supabase.rpc("record_practice_activity");
+    }
+    if (row.verified === true) return { status: "verified" };
+    const reasons = Array.isArray(row.reasons) ? row.reasons.filter((x): x is string => typeof x === "string") : [];
+    return { status: "unverified", reasons };
   } catch {
     // Best-effort — the result is already in this device's local race history.
+    return { status: "unavailable" };
   }
 }
 
@@ -343,16 +496,19 @@ export async function runGuestSync(userId: string): Promise<void> {
   try {
     // ---- results ---------------------------------------------------------
     const localResults = getGuestResults().filter((r) => r.id);
-    if (localResults.length > 0) {
-      await supabase
-        .from("results")
-        .upsert(localResults.map((r) => toResultRow(userId, r)), { onConflict: "id" });
-    }
-    const { data: resultRows } = await supabase
+    if (localResults.length > 0) await submitResults(userId, localResults);
+    const resultColumns = "id, wpm, accuracy, net_wpm, duration_seconds, mode, error_map, is_benchmark, created_at";
+    const withVerdicts = await supabase
       .from("results")
-      .select("id, wpm, accuracy, net_wpm, duration_seconds, mode, error_map, is_benchmark, created_at")
+      .select(`${resultColumns}, verified, flags`)
       .eq("user_id", userId);
-    if (resultRows) mergeRemoteResults((resultRows as ResultRow[]).map(fromResultRow));
+    let resultRows = withVerdicts.data as ResultRow[] | null;
+    if (withVerdicts.error) {
+      // verified/flags only exist once migration 0010 has been run.
+      const plain = await supabase.from("results").select(resultColumns).eq("user_id", userId);
+      resultRows = plain.data as ResultRow[] | null;
+    }
+    if (resultRows) mergeRemoteResults(resultRows.map(fromResultRow));
 
     // ---- custom tests ------------------------------------------------------
     const localTests = getCustomTests().filter((t) => t.id);
@@ -403,6 +559,10 @@ export async function runGuestSync(userId: string): Promise<void> {
     await Promise.all(
       Object.entries(getAllGameStats()).map(([gameKey, stat]) => pushGameStat(gameKey, stat))
     );
+
+    // ---- Smart Practice counters --------------------------------------------
+    // (needs migration 0011; without it the account copy can't be read and this is a no-op)
+    await syncDrillStats();
 
     // ---- profile / settings ------------------------------------------------
     const localSettings = getSettings();

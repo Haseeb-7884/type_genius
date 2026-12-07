@@ -1,0 +1,772 @@
+/* ─── Site chrome: header, mobile menu, account menu, footer ───────────────
+   The approved Home redesign (docs/HOME_REDESIGN.md). Everything here is
+   prefixed tg- so it can never collide with the shared .btn/.card/.pill
+   system used on the inner pages. Imported once by app/(site)/layout.tsx.
+   Colours come from the tokens in globals.css (:root / [data-theme="dark"]),
+   so light and dark both work with no per-theme rules except the theme-
+   toggle icon swap at the bottom of the header block.
+   Breakpoint: 960px — below it the four tabs and the account control move
+   into the full-screen menu. */
+
+/* ── Buttons ───────────────────────────────────────────────────────────
+   .tg-btn lives in app/buttons.css (global: Home and the Certificates /
+   Games pages are also mounted inside the /dashboard shell, which does not
+   load this file). Only the round icon button is here. */
+
+.tg-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.tg-icon-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand-text);
+}
+
+.tg-icon-btn:focus-visible,
+.tg-nav-trigger:focus-visible,
+.tg-menu-item:focus-visible,
+.tg-avatar-btn:focus-visible,
+.tg-acc-trigger:focus-visible,
+.tg-logo:focus-visible,
+.tg-account-panel-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Both theme icons are always in the DOM; the real theme (set on <html>
+   before hydration) picks which one shows — no hydration mismatch. */
+.tg-theme-icon-moon {
+  display: block;
+}
+.tg-theme-icon-sun {
+  display: none;
+}
+[data-theme="dark"] .tg-theme-icon-moon {
+  display: none;
+}
+[data-theme="dark"] .tg-theme-icon-sun {
+  display: block;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+.tg-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.tg-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: 1240px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+}
+
+.tg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  border-radius: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tg-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.tg-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tg-nav-tab {
+  position: relative;
+}
+
+.tg-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tg-nav-trigger:hover,
+.tg-nav-trigger.is-open {
+  background: var(--surface-2);
+}
+
+.tg-nav-trigger.is-active {
+  color: var(--brand-text);
+}
+
+.tg-chevron {
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.tg-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.tg-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 50;
+  width: 360px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.tg-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.tg-menu-item:hover,
+.tg-menu-item.is-active {
+  background: var(--soft);
+}
+
+.tg-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--icon-accent);
+}
+
+.tg-menu-item:hover .tg-menu-icon,
+.tg-menu-item.is-active .tg-menu-icon {
+  background: var(--card);
+}
+
+.tg-menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tg-menu-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tg-menu-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.tg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.tg-menu-item:hover .tg-badge,
+.tg-menu-item.is-active .tg-badge {
+  background: var(--card);
+}
+
+.tg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.tg-header-account {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tg-menu-btn {
+  display: none;
+}
+
+/* ── Account ─────────────────────────────────────────────────────────── */
+
+.tg-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tg-account-placeholder {
+  display: inline-block;
+  width: 84px;
+  height: 40px;
+}
+
+.tg-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.tg-avatar-btn:hover {
+  border-color: var(--brand);
+}
+
+.tg-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--brand-text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tg-account-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  width: 240px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.tg-account-panel-name {
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-account-panel-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tg-account-panel-link svg {
+  color: var(--icon-accent);
+}
+
+.tg-account-panel-link:hover {
+  background: var(--soft);
+}
+
+.tg-account-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.tg-account-drawer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tg-account-drawer-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tg-account-drawer-links a:hover {
+  color: var(--brand-text);
+}
+
+/* ── Mobile menu (full-screen drawer) ────────────────────────────────── */
+
+.tg-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.tg-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  flex: none;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.tg-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 16px 24px;
+}
+
+.tg-acc {
+  border-bottom: 1px solid var(--line);
+}
+
+.tg-acc-trigger {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 18px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tg-acc-trigger svg {
+  align-self: center;
+  color: var(--muted);
+}
+
+.tg-acc-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tg-acc-tagline {
+  flex: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.tg-acc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 14px;
+}
+
+.tg-drawer-foot {
+  flex: none;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+/* ── Breakpoint ──────────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .tg-nav,
+  .tg-header-account {
+    display: none;
+  }
+
+  .tg-menu-btn {
+    display: inline-flex;
+  }
+
+  .tg-header-inner {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 961px) {
+  .tg-drawer {
+    display: none;
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.tg-footer {
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.tg-footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px clamp(16px, 4vw, 32px) 0;
+}
+
+.tg-footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(5, 1fr);
+  gap: 32px;
+}
+
+.tg-footer-brand p {
+  max-width: 260px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tg-footer-title {
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.tg-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tg-footer-link {
+  width: fit-content;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tg-footer-link:hover {
+  color: var(--brand-text);
+  text-decoration: underline;
+}
+
+.tg-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .tg-footer-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tg-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .tg-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tg-footer-inner {
+    padding-top: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-icon-btn,
+  .tg-chevron,
+  .tg-nav-trigger,
+  .tg-menu-item {
+    transition: none;
+  }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Transform / opacity only. Menus pop in, the mobile menu fades in with its
+   groups rising one after another, buttons lift on hover, and a thin brand
+   line under the header shows scroll progress (browsers with scroll-driven
+   animations only; elsewhere it stays hidden). */
+
+@keyframes tg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tg-menu {
+  transform-origin: top left;
+  animation: tg-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tg-account-panel {
+  transform-origin: top right;
+  animation: tg-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tg-drawer {
+  animation: tg-fade 0.2s ease-out;
+}
+
+.tg-acc {
+  animation: tg-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tg-acc:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.tg-acc:nth-child(2) {
+  animation-delay: 0.09s;
+}
+.tg-acc:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.tg-acc:nth-child(4) {
+  animation-delay: 0.19s;
+}
+
+.tg-acc-panel .tg-menu-item {
+  animation: tg-rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tg-acc-panel .tg-menu-item:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.tg-acc-panel .tg-menu-item:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.tg-acc-panel .tg-menu-item:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.tg-drawer-foot {
+  animation: tg-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.24s both;
+}
+
+.tg-menu-icon {
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tg-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .tg-header::after {
+    animation: tg-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes tg-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .tg-menu-item:hover .tg-menu-icon {
+    transform: scale(1.08);
+  }
+
+  .tg-icon-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-menu,
+  .tg-account-panel,
+  .tg-drawer,
+  .tg-acc,
+  .tg-acc-panel .tg-menu-item,
+  .tg-drawer-foot,
+  .tg-header::after {
+    animation: none;
+  }
+
+  .tg-menu-icon {
+    transition: none;
+  }
+
+  .tg-icon-btn:hover {
+    transform: none;
+  }
+}
+
+/* ── Small screens / touch ───────────────────────────────────────────── */
+
+@media (pointer: coarse), (max-width: 640px) {
+  .tg-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tg-logo {
+    min-height: 44px;
+  }
+
+  .tg-footer-links {
+    gap: 0;
+  }
+
+  .tg-footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Backdrop blur is expensive while scrolling on phones: use a nearly
+     opaque bar instead. */
+  .tg-header {
+    background: color-mix(in srgb, var(--card) 97%, transparent);
+    backdrop-filter: none;
+  }
+
+  .tg-badge {
+    font-size: 12px;
+  }
+}
+
+/* Notches and the home indicator. */
+.tg-header-inner {
+  padding-left: max(clamp(16px, 4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 32px), env(safe-area-inset-right, 0px));
+}
+
+.tg-footer-inner {
+  padding-left: max(clamp(16px, 4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 32px), env(safe-area-inset-right, 0px));
+}
+
+.tg-drawer-head,
+.tg-drawer-foot {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.tg-drawer-foot {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}

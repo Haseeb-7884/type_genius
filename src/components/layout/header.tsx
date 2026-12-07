@@ -3,55 +3,49 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS, NAV_GROUP_LABELS, type NavGroupKey } from "@/lib/nav";
+import { NAV_TABS, type NavTabKey } from "@/lib/nav";
 import { ThemeToggle } from "./theme-toggle";
 import { AccountMenu } from "./account-menu";
-import { GridIcon, ChevronDownIcon, MenuIcon, CloseIcon } from "@/components/dashboard/icons";
-
-const GROUP_ORDER: NavGroupKey[] = ["practice", "compete", "resources"];
+import { ChevronDownIcon, ChevronUpIcon, MenuIcon, CloseIcon } from "@/components/dashboard/icons";
 
 /**
- * Site header — a real two-layout component, not one flex row trying to be
- * both. Above 960px it's "Typing Test" standalone plus three click-to-open
- * dropdown menus (Practice / Compete & Track / Resources), so 12 nav items
- * never have to fit on one line as plain text. Below 960px the dropdowns
- * disappear entirely and a hamburger opens an off-canvas drawer — the same
- * fixed-panel + translateX + backdrop pattern as the user dashboard's own
- * sidebar (see dashboard/user-shell.tsx + dashboard.css), so both "slide
- * out" experiences on the site behave identically. All of the actual
- * responsive behavior lives in CSS (@media rules in globals.css) rather
- * than inline styles, since inline styles can't express a breakpoint.
+ * Site header — the approved Home redesign (docs/HOME_REDESIGN.md).
+ *
+ * Desktop (≥960px): logo, four tabs (Test · Practice · Play & Compete ·
+ * Progress) that each open a short menu, then theme toggle + account on the
+ * right. Below 960px: logo, theme toggle and a menu button; the menu is a
+ * full-screen drawer with the same four groups as an accordion and the
+ * account control pinned to the bottom. All breakpoint behaviour lives in
+ * components/layout/site-chrome.css (inline styles can't express one).
  */
 export function Header() {
   const pathname = usePathname();
-  const [openGroup, setOpenGroup] = useState<NavGroupKey | null>(null);
+  const [openTab, setOpenTab] = useState<NavTabKey | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accordion, setAccordion] = useState<NavTabKey | null>("practice");
   const navRef = useRef<HTMLElement | null>(null);
 
-  // A route change closes whatever's open — otherwise a dropdown or the
-  // drawer could trail the user onto the next page. Done as a render-phase
-  // state adjustment (React's documented "reset state when a prop changes"
-  // pattern) rather than a useEffect, so it doesn't cause the extra
-  // commit-then-effect-then-recommit cascade a setState-in-effect would.
+  // A route change closes whatever's open — otherwise a menu or the drawer
+  // could trail the user onto the next page. A render-phase state adjustment
+  // (React's documented "reset state when a prop changes" pattern) rather
+  // than a useEffect, so it doesn't cause a commit-effect-recommit cascade.
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
-    setOpenGroup(null);
+    setOpenTab(null);
     setDrawerOpen(false);
   }
 
-  // Outside-click + Escape close an open dropdown, the standard menu
-  // pattern: without it a click anywhere else on the page leaves the
-  // panel floating over unrelated content.
+  // Outside-click + Escape close an open desktop menu.
   useEffect(() => {
-    if (!openGroup) return;
+    if (!openTab) return;
     function handlePointer(event: MouseEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenGroup(null);
+        setOpenTab(null);
       }
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpenGroup(null);
+      if (event.key === "Escape") setOpenTab(null);
     }
     document.addEventListener("mousedown", handlePointer);
     document.addEventListener("keydown", handleKey);
@@ -59,200 +53,191 @@ export function Header() {
       document.removeEventListener("mousedown", handlePointer);
       document.removeEventListener("keydown", handleKey);
     };
-  }, [openGroup]);
+  }, [openTab]);
 
-  // Lock page scroll while the mobile drawer is open — marketing pages here
-  // are often much taller than the viewport, unlike the dashboard shell.
+  // While the mobile drawer is open: lock page scroll and let Escape close it.
   useEffect(() => {
     if (!drawerOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setDrawerOpen(false);
+    }
+    document.addEventListener("keydown", handleKey);
     return () => {
       document.body.style.overflow = prev;
+      document.removeEventListener("keydown", handleKey);
     };
   }, [drawerOpen]);
-
-  // The home page ("/") is its own self-contained dark landing experience
-  // with its own sticky nav baked in (see components/home/home-client.tsx),
-  // so the shared light/dark-aware site header sits this one route out
-  // rather than doubling up on navigation.
-  if (pathname === "/") return null;
-
-  const typingTest = NAV_ITEMS.find((item) => item.href === "/test")!;
-  const TypingTestIcon = typingTest.icon;
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  const logo = (
+    <Link href="/" className="tg-logo" onClick={() => setDrawerOpen(false)}>
+      <span aria-hidden className="tg-logo-mark">
+        &gt;_
+      </span>
+      TypeGenius
+    </Link>
+  );
+
   return (
-    <header className="site-header">
-      <div className="wrap site-header-inner">
-        <Link href="/" className="site-header-logo">
-          <span aria-hidden className="site-header-logo-mark">
-            &gt;_
-          </span>
-          TypeGenius
-        </Link>
+    <>
+      <header className="tg-header">
+        <div className="tg-header-inner">
+          {logo}
 
-        <nav aria-label="Primary" className="site-header-nav" ref={navRef}>
-          <Link
-            href={typingTest.href}
-            aria-current={isActive(typingTest.href) ? "page" : undefined}
-            className={`site-header-link${isActive(typingTest.href) ? " is-active" : ""}`}
-          >
-            {typingTest.label}
-          </Link>
-
-          {GROUP_ORDER.map((group) => {
-            const items = NAV_ITEMS.filter((item) => item.group === group && item.href !== "/test");
-            const groupActive = items.some((item) => isActive(item.href));
-            const open = openGroup === group;
-            return (
-              <div key={group} className="site-header-dropdown">
-                <button
-                  type="button"
-                  className={`site-header-link site-header-dropdown-trigger${groupActive ? " is-active" : ""}`}
-                  aria-expanded={open}
-                  aria-haspopup="menu"
-                  onClick={() => setOpenGroup(open ? null : group)}
-                >
-                  {NAV_GROUP_LABELS[group]}
-                  <ChevronDownIcon
-                    aria-hidden
-                    width={14}
-                    height={14}
-                    className={`site-header-chevron${open ? " is-open" : ""}`}
-                  />
-                </button>
-                {open && (
-                  <div className="site-header-dropdown-panel" role="menu">
-                    {items.map((item) => {
-                      const ItemIcon = item.icon;
-                      const active = isActive(item.href);
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          role="menuitem"
-                          className={`site-header-dropdown-link${active ? " is-active" : ""}`}
-                          aria-current={active ? "page" : undefined}
-                        >
-                          <ItemIcon aria-hidden />
-                          {item.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="site-header-actions">
-          {/* The dashboard shell (app/dashboard/**) renders its own topbar
-              with no Header at all, so this is the only way back once a
-              sidebar link (or any other in-page link) takes someone out of
-              it onto a plain (site) page — mirrors the dashboard sidebar's
-              own "Back to site" link, just pointed the other direction. */}
-          <Link href="/dashboard" className="btn site-header-dashboard-btn" title="Back to your dashboard">
-            <GridIcon width={15} height={15} /> Dashboard
-          </Link>
-          <AccountMenu />
-          <ThemeToggle />
-        </div>
-
-        <button
-          type="button"
-          className="site-header-menu-btn"
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={drawerOpen}
-        >
-          <MenuIcon aria-hidden />
-        </button>
-      </div>
-
-      {/* Mobile off-canvas drawer — mirrors dashboard/user-shell.tsx's own
-          sidebar drawer pattern (fixed panel, translateX transform, a
-          backdrop scrim) so both "slide-out nav" experiences on the site
-          feel like the same product. Rendered at every width but only ever
-          reachable below 960px, where the trigger button above becomes
-          visible (see globals.css). */}
-      <div
-        className={`site-header-drawer${drawerOpen ? " is-open" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site menu"
-      >
-        <div className="site-header-drawer-head">
-          <Link href="/" className="site-header-logo" onClick={() => setDrawerOpen(false)}>
-            <span aria-hidden className="site-header-logo-mark">
-              &gt;_
-            </span>
-            TypeGenius
-          </Link>
-          <button
-            type="button"
-            className="site-header-drawer-close"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Close menu"
-          >
-            <CloseIcon aria-hidden />
-          </button>
-        </div>
-
-        <div className="site-header-drawer-body">
-          <Link
-            href={typingTest.href}
-            className={`site-header-drawer-link is-featured${isActive(typingTest.href) ? " is-active" : ""}`}
-            onClick={() => setDrawerOpen(false)}
-            aria-current={isActive(typingTest.href) ? "page" : undefined}
-          >
-            <TypingTestIcon aria-hidden />
-            {typingTest.label}
-          </Link>
-
-          {GROUP_ORDER.map((group) => (
-            <div key={group} className="site-header-drawer-section">
-              <div className="site-header-drawer-section-title">{NAV_GROUP_LABELS[group]}</div>
-              {NAV_ITEMS.filter((item) => item.group === group && item.href !== "/test").map((item) => {
-                const ItemIcon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`site-header-drawer-link${active ? " is-active" : ""}`}
-                    onClick={() => setDrawerOpen(false)}
-                    aria-current={active ? "page" : undefined}
+          <nav aria-label="Primary" className="tg-nav" ref={navRef}>
+            {NAV_TABS.map((tab) => {
+              const open = openTab === tab.key;
+              const tabActive = tab.items.some((item) => isActive(item.href));
+              return (
+                <div key={tab.key} className="tg-nav-tab">
+                  <button
+                    type="button"
+                    className={`tg-nav-trigger${tabActive ? " is-active" : ""}${open ? " is-open" : ""}`}
+                    aria-expanded={open}
+                    aria-controls={`tg-menu-${tab.key}`}
+                    onClick={() => setOpenTab(open ? null : tab.key)}
                   >
-                    <ItemIcon aria-hidden />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+                    {tab.label}
+                    <ChevronDownIcon
+                      aria-hidden
+                      width={14}
+                      height={14}
+                      className={`tg-chevron${open ? " is-open" : ""}`}
+                    />
+                  </button>
+                  {open && (
+                    <div className="tg-menu" id={`tg-menu-${tab.key}`}>
+                      {tab.items.map((item) => {
+                        const ItemIcon = item.icon;
+                        const active = isActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            className={`tg-menu-item${active ? " is-active" : ""}`}
+                            aria-current={active ? "page" : undefined}
+                          >
+                            <span className="tg-menu-icon" aria-hidden>
+                              <ItemIcon width={18} height={18} />
+                            </span>
+                            <span className="tg-menu-text">
+                              <span className="tg-menu-label">
+                                {item.label}
+                                {item.badge && <span className="tg-badge">{item.badge}</span>}
+                              </span>
+                              <span className="tg-menu-desc">{item.description}</span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
 
-          <div className="site-header-drawer-section">
-            <Link href="/dashboard" className="site-header-drawer-link" onClick={() => setDrawerOpen(false)}>
-              <GridIcon aria-hidden />
-              Dashboard
-            </Link>
+          <div className="tg-header-actions">
+            <ThemeToggle />
+            <span className="tg-header-account">
+              <AccountMenu variant="header" />
+            </span>
+            <button
+              type="button"
+              className="tg-icon-btn tg-menu-btn"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+            >
+              <MenuIcon aria-hidden width={20} height={20} />
+            </button>
           </div>
         </div>
+      </header>
 
-        <div className="site-header-drawer-footer">
-          <AccountMenu />
-          <ThemeToggle />
-        </div>
-      </div>
-
+      {/* Rendered beside the header, not inside it: the header's
+          backdrop-filter would otherwise become the containing block for
+          this position:fixed drawer and shrink it to the header's height. */}
       {drawerOpen && (
-        <div className="site-header-drawer-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden />
+        <div className="tg-drawer" role="dialog" aria-modal="true" aria-label="Site menu">
+          <div className="tg-drawer-head">
+            {logo}
+            <div className="tg-header-actions">
+              <ThemeToggle />
+              <button
+                type="button"
+                className="tg-icon-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close menu"
+              >
+                <CloseIcon aria-hidden width={20} height={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="tg-drawer-body">
+            {NAV_TABS.map((tab) => {
+              const open = accordion === tab.key;
+              return (
+                <div key={tab.key} className="tg-acc">
+                  <button
+                    type="button"
+                    className="tg-acc-trigger"
+                    aria-expanded={open}
+                    aria-controls={`tg-acc-${tab.key}`}
+                    onClick={() => setAccordion(open ? null : tab.key)}
+                  >
+                    <span className="tg-acc-title">{tab.label}</span>
+                    <span className="tg-acc-tagline">{tab.tagline}</span>
+                    {open ? (
+                      <ChevronUpIcon aria-hidden width={18} height={18} />
+                    ) : (
+                      <ChevronDownIcon aria-hidden width={18} height={18} />
+                    )}
+                  </button>
+                  {open && (
+                    <div className="tg-acc-panel" id={`tg-acc-${tab.key}`}>
+                      {tab.items.map((item) => {
+                        const ItemIcon = item.icon;
+                        const active = isActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            className={`tg-menu-item${active ? " is-active" : ""}`}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setDrawerOpen(false)}
+                          >
+                            <span className="tg-menu-icon" aria-hidden>
+                              <ItemIcon width={18} height={18} />
+                            </span>
+                            <span className="tg-menu-text">
+                              <span className="tg-menu-label">
+                                {item.label}
+                                {item.badge && <span className="tg-badge">{item.badge}</span>}
+                              </span>
+                              <span className="tg-menu-desc">{item.description}</span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="tg-drawer-foot">
+            <AccountMenu variant="drawer" onNavigate={() => setDrawerOpen(false)} />
+          </div>
+        </div>
       )}
-    </header>
+    </>
   );
 }

@@ -26,6 +26,8 @@ export interface StoredRating {
 export type SavedRatingChange = RatingChange & {
   /** False when the account couldn't be updated (offline, migration not run) — the change still applies on this device. */
   saved: boolean;
+  /** The account refused the change because the race itself wasn't verified (lib/anticheat). */
+  unverified?: boolean;
 };
 
 export const FRESH_RATING: StoredRating = { rating: START_RATING, games: 0, peak: START_RATING };
@@ -106,8 +108,22 @@ async function applyRemoteRating(outcome: RaceOutcome): Promise<RatingChange | n
 export async function commitRating(
   outcome: RaceOutcome,
   signedIn: boolean,
-  current: StoredRating
+  current: StoredRating,
+  /** True when the race result wasn't verified: a gain is then kept off the account. */
+  raceUnverified = false
 ): Promise<{ change: SavedRatingChange; next: StoredRating; onAccount: boolean }> {
+  if (signedIn && raceUnverified && applyRating(outcome.rating, outcome.opponents).delta > 0) {
+    // The account only accepts a rating GAIN from a verified race (0010), so
+    // an unverified win changes nothing — here or on the account.
+    const unchanged: RatingChange = {
+      before: current.rating,
+      after: current.rating,
+      delta: 0,
+      games: current.games,
+      provisional: isProvisional(current.games),
+    };
+    return { change: { ...unchanged, saved: false, unverified: true }, next: current, onAccount: true };
+  }
   if (signedIn) {
     const remote = await applyRemoteRating(outcome);
     if (remote) {

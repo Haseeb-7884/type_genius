@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { pushRaceResult } from "@/lib/supabase/sync";
+import { takeRaceProof } from "@/lib/anticheat/race-proof";
+import type { ResultVerdict } from "@/lib/anticheat/verdict";
 import type { RaceOutcome } from "./types";
 
 // Per-device race history (localStorage, same guest-first model as
@@ -61,8 +63,16 @@ export function mergeRaceHistory(...lists: RaceHistoryEntry[][]): RaceHistoryEnt
   return [...byRace.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, MAX_ENTRIES);
 }
 
-/** Saves a finished race locally and (signed in) to Supabase. Returns the saved entry. */
-export function recordRace(outcome: RaceOutcome, displayName: string): RaceHistoryEntry {
+/**
+ * Saves a finished race locally and (signed in) to Supabase. Returns the saved
+ * entry at once, plus `submitted`: it resolves (never rejects) with the
+ * server's verdict once the account has seen the race. The rating update waits
+ * for it, because a rating gain needs a verified result for the same race.
+ */
+export function recordRace(
+  outcome: RaceOutcome,
+  displayName: string
+): { entry: RaceHistoryEntry; submitted: Promise<ResultVerdict> } {
   const entry: RaceHistoryEntry = {
     raceId: outcome.raceId,
     placement: outcome.placement,
@@ -79,8 +89,7 @@ export function recordRace(outcome: RaceOutcome, displayName: string): RaceHisto
   } catch {
     // Storage unavailable — this race just won't show up in local history.
   }
-  void pushRaceResult(entry, displayName);
-  return entry;
+  return { entry, submitted: pushRaceResult(entry, displayName, takeRaceProof(outcome.raceId)) };
 }
 
 interface RaceRow {

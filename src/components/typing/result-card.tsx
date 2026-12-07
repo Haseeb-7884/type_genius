@@ -3,16 +3,20 @@
 import Link from "next/link";
 import { CERTIFICATE_WPM_THRESHOLD, type TestResult } from "@/lib/types";
 import { useDashboardBase } from "@/lib/dashboard-base";
+import { verdictMessage, type ResultVerdict } from "@/lib/anticheat/verdict";
 
 interface Props {
   result: TestResult;
   saveStatus: "idle" | "saving" | "saved";
+  /** What the account decided about this run; null until it answers (or never, for guests offline). */
+  verdict?: ResultVerdict | null;
   onRestart: () => void;
 }
 
-export function ResultCard({ result, saveStatus, onRestart }: Props) {
+export function ResultCard({ result, saveStatus, verdict = null, onRestart }: Props) {
   const base = useDashboardBase();
   const eligible = result.wpm >= CERTIFICATE_WPM_THRESHOLD;
+  const note = verdictMessage(verdict);
 
   return (
     <div className="card" style={{ textAlign: "center" }}>
@@ -61,6 +65,19 @@ export function ResultCard({ result, saveStatus, onRestart }: Props) {
         {saveStatus === "saved" &&
           "✓ Saved on this device — and synced to your account if you're signed in."}
       </p>
+      {note && (
+        <p
+          role="status"
+          style={{
+            fontSize: 13,
+            fontWeight: 700,
+            margin: "-8px 0 18px",
+            color: note.tone === "good" ? "var(--good)" : note.tone === "warn" ? "var(--bad)" : "var(--muted)",
+          }}
+        >
+          {note.text}
+        </p>
+      )}
 
       <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
         <button className="btn btn-primary" onClick={onRestart}>

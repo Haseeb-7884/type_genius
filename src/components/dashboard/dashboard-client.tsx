@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { getGuestResults } from "@/lib/typing/guest-storage";
+import { useIsClient } from "@/lib/use-is-client";
 import { useProfileXp } from "@/lib/supabase/use-profile-xp";
 import { getLevelProgress, xpForResults } from "@/lib/xp";
 import { CERTIFICATE_WPM_THRESHOLD } from "@/lib/types";
@@ -58,9 +59,14 @@ function computeAchievements(results: TestResult[], streak: number): Achievement
  * site's .card/.wrap classes, now that this lives inside the app shell
  * instead of the public (site) layout.
  */
+const NO_RESULTS: TestResult[] = [];
+
 export function DashboardClient() {
   const [today] = useState(() => new Date());
-  const results = getGuestResults();
+  // Saved results live in localStorage, which the server can't see: read them
+  // only after hydration so the first client render matches the server HTML.
+  const isClient = useIsClient();
+  const results = isClient ? getGuestResults() : NO_RESULTS;
 
   // Account-wide XP & Level System: a signed-in user's profiles.xp/
   // streak_count (written by the central XP service in lib/supabase/sync.ts)

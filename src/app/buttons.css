@@ -1,0 +1,111 @@
+/* ─── Shared buttons (.tg-btn) ──────────────────────────────────────────────
+   Used by the redesigned pages (Home, Certificates, ...). Global on purpose:
+   some of those pages are also mounted inside the /dashboard shell, which
+   does not load components/layout/site-chrome.css. */
+
+.tg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    transform 0.05s ease;
+}
+
+.tg-btn:active {
+  transform: translateY(1px);
+}
+
+.tg-btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.tg-btn-primary:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.tg-btn-secondary {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.tg-btn-secondary:hover {
+  border-color: var(--brand);
+  color: var(--brand-text);
+}
+
+.tg-btn-lg {
+  height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
+.tg-btn-block {
+  width: 100%;
+}
+
+.tg-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.tg-btn svg {
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .tg-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 35%, transparent);
+  }
+
+  .tg-btn-secondary:hover {
+    transform: translateY(-1px);
+  }
+
+  .tg-btn:hover svg:last-child:not(:first-child) {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-btn,
+  .tg-btn svg {
+    transition: none;
+  }
+
+  .tg-btn:hover {
+    transform: none;
+  }
+}
+
+.tg-btn:disabled,
+.tg-btn:disabled:hover {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Touch targets: 44px minimum on touch screens and narrow windows. */
+@media (pointer: coarse), (max-width: 640px) {
+  .tg-btn {
+    min-height: 44px;
+  }
+}

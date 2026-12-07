@@ -14,8 +14,11 @@ engine (Timed Text + Word Mode), practice drills, structured lessons, a
 keyboard error heatmap, streaks, XP, achievements, daily challenge),
 certificates (client-side PDF generation + code verification), history with
 CSV export, opt-in global and per-country leaderboards (typing speed and race
-rating), and 4 playable arcade games (17 more
-catalogued as "coming soon").
+rating), live multiplayer races with skill-based matchmaking, server-checked
+anti-cheat (results are verified against a keystroke-timing proof before they
+can rank), **Smart Practice** (drills built from your own weak keys, letter
+pairs and words), and 4 playable arcade games (17 more catalogued as "coming
+soon"). Phase 2 of the plan is complete.
 
 **`/dashboard` is now a full app-shell dashboard** (sidebar + topbar), the
 same pattern as the `/admin` panel, and where every sign-in/sign-up now
@@ -81,6 +84,10 @@ src/
                           every component reads from; each pushes to Supabase
                           in the background when signed in (see sync.ts)
     typing/                Passage/word library, WPM/accuracy math, save/guest storage
+    anticheat/             Keystroke-timing proof recorder, pending-proof store, verdict texts
+                          (the server side is supabase/migrations/0010_anticheat.sql)
+    drills/                Smart Practice: counters (stats.ts), weak-spot analysis, drill
+                          generator, word list, device + account storage
     xp/                     Account-Wide XP & Level System: level table + XP formulas —
                           the only place XP amounts are computed (see sync.ts for where
                           they're actually awarded)
@@ -90,7 +97,7 @@ src/
                           Supabase session cookie on every request
 supabase/
   migrations/             0001_init.sql (full schema, RLS) through
-                          0009_leaderboards.sql — run all nine, in order
+                          0011_typing_stats.sql — run all eleven, in order
 docs/
   PROJECT_PLAN.md        Full requirements, current status, and the roadmap
 ```

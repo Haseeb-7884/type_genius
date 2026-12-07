@@ -132,18 +132,42 @@ export interface AdminResultRow {
   mode: string;
   isBenchmark: boolean;
   createdAt: string;
+  /** Passed the keystroke-proof check (0010). null = that migration isn't installed yet. */
+  verified: boolean | null;
+  /** Why it did not pass (reason codes, see lib/anticheat/verdict.ts). */
+  flags: string[];
+}
+
+interface RawAdminResult {
+  id: string;
+  user_id: string | null;
+  wpm: number;
+  accuracy: number;
+  net_wpm: number;
+  duration_seconds: number;
+  mode: string;
+  is_benchmark: boolean;
+  created_at: string;
+  verified?: boolean | null;
+  flags?: string[] | null;
 }
 
 export async function listAdminResults(limit = 100): Promise<AdminResultRow[]> {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  const columns = "id, user_id, wpm, accuracy, net_wpm, duration_seconds, mode, is_benchmark, created_at";
+  const withVerdicts = await supabase
     .from("results")
-    .select("id, user_id, wpm, accuracy, net_wpm, duration_seconds, mode, is_benchmark, created_at")
+    .select(`${columns}, verified, flags`)
     .order("wpm", { ascending: false })
     .limit(limit);
-  if (error) throw error;
+  let rows = (withVerdicts.data ?? []) as RawAdminResult[];
+  if (withVerdicts.error) {
+    // verified/flags only exist once migration 0010 has been run.
+    const plain = await supabase.from("results").select(columns).order("wpm", { ascending: false }).limit(limit);
+    if (plain.error) throw plain.error;
+    rows = (plain.data ?? []) as RawAdminResult[];
+  }
 
-  const rows = data ?? [];
   const namesById = await getDisplayNamesById(uniqueUserIds(rows.map((r) => r.user_id)));
 
   return rows.map((r) => ({
@@ -157,6 +181,8 @@ export async function listAdminResults(limit = 100): Promise<AdminResultRow[]> {
     mode: r.mode,
     isBenchmark: r.is_benchmark,
     createdAt: r.created_at,
+    verified: typeof r.verified === "boolean" ? r.verified : null,
+    flags: Array.isArray(r.flags) ? r.flags : [],
   }));
 }
 

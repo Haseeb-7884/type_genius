@@ -4,16 +4,20 @@ import { raceWasCounted } from "@/lib/races/engine";
 import { PROVISIONAL_GAMES, tierFor } from "@/lib/races/rating";
 import type { SavedRatingChange } from "@/lib/races/rating-store";
 import { xpForRace } from "@/lib/xp";
+import { reasonText, type ResultVerdict } from "@/lib/anticheat/verdict";
 import type { RaceSnapshot } from "@/lib/races/types";
 import Link from "next/link";
+import { FlagIcon, TrophyIcon } from "@/components/dashboard/icons";
 import { RatingBadge } from "./rating-badge";
-import { initials, LANE_COLORS, ordinal } from "./race-track";
+import { cssVars, initials, LANE_COLORS, ordinal } from "./race-track";
 
 interface RaceResultsProps {
   snapshot: RaceSnapshot;
   signedIn: boolean;
   /** This race's rating update; null while it's still being applied. */
   ratingChange: SavedRatingChange | null;
+  /** What the account decided about this race's keystroke proof; null while unknown (or for guests). */
+  verdict?: ResultVerdict | null;
   onAgain: () => void;
   onExit: () => void;
 }
@@ -21,9 +25,11 @@ interface RaceResultsProps {
 function RatingUpdate({ change }: { change: SavedRatingChange | null }) {
   if (!change) {
     return (
-      <p className="sub" style={{ margin: "12px 0 0", fontSize: 13 }}>
-        Updating your rating…
-      </p>
+      <div className="rc-rating-update">
+        <p className="rc-small" style={{ margin: 0 }}>
+          Updating your rating…
+        </p>
+      </div>
     );
   }
   const before = tierFor(change.before);
@@ -32,36 +38,40 @@ function RatingUpdate({ change }: { change: SavedRatingChange | null }) {
     after.index > before.index ? `Promoted to ${after.name}!` : after.index < before.index ? `Dropped to ${after.name}.` : null;
   const sign = change.delta > 0 ? "+" : change.delta < 0 ? "−" : "±";
   return (
-    <div style={{ margin: "14px 0 0" }} role="status">
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span className="sub" style={{ fontSize: 12, fontWeight: 800 }}>
-          RATING
-        </span>
+    <div className="rc-rating-update" role="status">
+      <div className="rc-rating-change">
+        <span className="rc-label">Rating</span>
         <RatingBadge rating={change.before} />
         <span aria-hidden>→</span>
         <RatingBadge rating={change.after} games={change.games} />
-        <strong style={{ color: change.delta > 0 ? "var(--good)" : change.delta < 0 ? "var(--bad)" : "inherit" }}>
+        <strong className={`rc-delta${change.delta > 0 ? " is-up" : change.delta < 0 ? " is-down" : ""}`}>
           {sign}
           {Math.abs(change.delta)}
         </strong>
         {tierNote && <strong>{tierNote}</strong>}
       </div>
       {change.provisional && (
-        <p className="sub" style={{ margin: "6px 0 0", fontSize: 12 }}>
+        <p className="rc-small" style={{ margin: "8px 0 0" }}>
           Provisional rating — your first {PROVISIONAL_GAMES} races move it faster while we find your level ({change.games} of{" "}
           {PROVISIONAL_GAMES} done).
         </p>
       )}
-      {!change.saved && (
-        <p className="sub" style={{ margin: "6px 0 0", fontSize: 12 }}>
-          Couldn&apos;t save this to your account right now — it&apos;s kept on this device.
+      {change.unverified ? (
+        <p className="rc-small" style={{ margin: "8px 0 0" }}>
+          This race wasn&apos;t verified, so the win can&apos;t raise your rating.
         </p>
+      ) : (
+        !change.saved && (
+          <p className="rc-small" style={{ margin: "8px 0 0" }}>
+            Couldn&apos;t save this to your account right now — it&apos;s kept on this device.
+          </p>
+        )
       )}
     </div>
   );
 }
 
-export function RaceResults({ snapshot, signedIn, ratingChange, onAgain, onExit }: RaceResultsProps) {
+export function RaceResults({ snapshot, signedIn, ratingChange, verdict = null, onAgain, onExit }: RaceResultsProps) {
   const { standings, me, race } = snapshot;
   const mine = standings.find((s) => s.id === me?.id);
   if (!mine || !race || !me) return null;
@@ -79,10 +89,15 @@ export function RaceResults({ snapshot, signedIn, ratingChange, onAgain, onExit 
   const percentOf = (pos: number) => Math.round((pos / race.text.length) * 100);
 
   return (
-    <div className="card" aria-live="polite">
-      <span className="pill">{counted ? "RACE RESULT" : "NOT COUNTED"}</span>
-      <h2 style={{ margin: "10px 0 4px", fontSize: 28 }}>{headline}</h2>
-      <p className="sub" style={{ margin: 0 }}>
+    <section className="rc-card" aria-live="polite">
+      <span className={`rc-tag${counted ? "" : " rc-tag-muted"}`}>{counted ? "Race result" : "Not counted"}</span>
+      <div className="rc-result-head">
+        <span className={`rc-medal${won ? " is-win" : ""}`} aria-hidden>
+          {counted && mine.finished ? <TrophyIcon width={28} height={28} /> : <FlagIcon width={28} height={28} />}
+        </span>
+        <h2 className="rc-result-h">{headline}</h2>
+      </div>
+      <p className="rc-sub">
         {!counted
           ? "Nobody else typed, so this race isn't saved or scored."
           : mine.finished
@@ -90,78 +105,59 @@ export function RaceResults({ snapshot, signedIn, ratingChange, onAgain, onExit 
             : mine.pos > 0
               ? `You didn't reach the end of the text before the race closed — you got ${percentOf(mine.pos)}% of the way at ${mine.wpm} WPM, ${mine.accuracy}% accuracy.`
               : "You didn't type anything before the race closed."}
-        {xp > 0 && <strong style={{ color: "var(--brand)" }}> +{xp} XP</strong>}
+        {xp > 0 && <strong className="rc-xp"> +{xp} XP</strong>}
       </p>
       {counted && <RatingUpdate change={ratingChange} />}
+      {counted && signedIn && verdict && (verdict.status === "verified" || verdict.status === "unverified") && (
+        <p role="status" className={`rc-verdict ${verdict.status === "verified" ? "is-ok" : "is-bad"}`}>
+          {verdict.status === "verified"
+            ? "✓ Verified — this race counts toward your rating."
+            : `Not verified: ${verdict.reasons.length ? reasonText(verdict.reasons[0]) : "it didn't pass the integrity check"}.`}
+        </p>
+      )}
 
-      <div style={{ margin: "18px 0", display: "grid", gap: 8 }} role="list" aria-label="Final standings">
-        {standings.map((s) => {
+      <ul className="rc-standings" aria-label="Final standings">
+        {standings.map((s, i) => {
           const slot = race.players.findIndex((p) => p.id === s.id);
           return (
-            <div
-              key={s.id}
-              role="listitem"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "44px 1fr auto",
-                alignItems: "center",
-                gap: 10,
-                padding: "10px 12px",
-                border: "1px solid var(--line)",
-                borderRadius: 12,
-                background: s.id === me.id ? "var(--soft)" : "transparent",
-              }}
-            >
-              <span style={{ fontWeight: 900, fontSize: 16 }}>{ordinal(s.placement)}</span>
-              <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <li key={s.id} className={`rc-stand${s.id === me.id ? " is-me" : ""}`} style={cssVars({ "--i": i })}>
+              <span className={`rc-place${s.finished && s.placement === 1 ? " is-first" : ""}`}>{ordinal(s.placement)}</span>
+              <span className="rc-stand-who">
                 <span
                   aria-hidden
-                  style={{
-                    width: 26,
-                    height: 26,
-                    flexShrink: 0,
-                    borderRadius: 999,
-                    background: LANE_COLORS[(slot < 0 ? 0 : slot) % LANE_COLORS.length],
-                    color: "#fff",
-                    display: "grid",
-                    placeItems: "center",
-                    fontSize: 10,
-                    fontWeight: 900,
-                  }}
+                  className="rc-avatar"
+                  style={cssVars({ "--sz": "28px", "--lane": LANE_COLORS[(slot < 0 ? 0 : slot) % LANE_COLORS.length] })}
                 >
                   {initials(s.name)}
                 </span>
-                <span style={{ fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}</span>
-                {s.id === me.id && <span className="pill">You</span>}
+                <span className="rc-lane-name">{s.name}</span>
+                {s.id === me.id && <span className="rc-you">You</span>}
                 {slot >= 0 && <RatingBadge rating={race.players[slot].rating} games={race.players[slot].games} showTier={false} />}
               </span>
-              <span className="sub" style={{ fontSize: 13, fontWeight: 700, textAlign: "right" }}>
+              <span className="rc-stand-stat">
                 {s.finished
                   ? `${s.wpm} WPM · ${s.accuracy}%`
                   : `${s.left ? "Left the race" : "Did not finish"} · ${percentOf(s.pos)}%${s.wpm > 0 ? ` · ${s.wpm} WPM` : ""}`}
               </span>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {!signedIn && counted && (
-        <p className="sub" style={{ fontSize: 13, margin: "0 0 14px" }}>
-          <Link href="/login?next=/races" style={{ color: "var(--brand)", fontWeight: 800 }}>
-            Sign in
-          </Link>{" "}
-          to earn XP for races and keep your race history on every device.
+        <p className="rc-signin">
+          <Link href="/login?next=/races">Sign in</Link> to earn XP for races and keep your race history on every device.
         </p>
       )}
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="btn btn-primary" onClick={onAgain}>
+      <div className="rc-actions">
+        <button type="button" className="tg-btn tg-btn-primary" onClick={onAgain}>
           Race again
         </button>
-        <button className="btn" onClick={onExit}>
+        <button type="button" className="tg-btn tg-btn-secondary" onClick={onExit}>
           Back to races
         </button>
       </div>
-    </div>
+    </section>
   );
 }

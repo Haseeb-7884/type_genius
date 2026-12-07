@@ -42,9 +42,9 @@ export function useRaceRating(userId: string | null, authLoading: boolean) {
     live.current = { userId, rating };
   }, [userId, rating]);
 
-  const commit = useCallback(async (outcome: RaceOutcome): Promise<SavedRatingChange> => {
+  const commit = useCallback(async (outcome: RaceOutcome, raceUnverified = false): Promise<SavedRatingChange> => {
     const { userId: uid, rating: current } = live.current;
-    const { change, next, onAccount } = await commitRating(outcome, Boolean(uid), current);
+    const { change, next, onAccount } = await commitRating(outcome, Boolean(uid), current, raceUnverified);
     if (uid) setRemote({ userId: uid, value: next });
     if (!onAccount) setLocal(next);
     return change;

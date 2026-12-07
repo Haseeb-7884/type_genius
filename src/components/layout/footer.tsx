@@ -1,57 +1,56 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { NAV_ITEMS, NAV_GROUP_LABELS, type NavGroupKey } from "@/lib/nav";
+import { NAV_TABS, HELP_LINKS } from "@/lib/nav";
 
-// The home page has its own dark, self-contained footer baked in (see
-// components/home/home-client.tsx) matching its landing-page visual system,
-// so the shared site footer sits this one route out.
-
-// Columns are derived straight from NAV_ITEMS's own `group` field — the
-// same three groups the header's dropdown menus use (see NAV_GROUP_LABELS
-// in lib/nav.ts) — instead of a second hand-kept list, so a page added to
-// the nav can't silently go missing from the footer, and the footer never
-// drifts out of sync with the header's own grouping.
-const GROUP_ORDER: NavGroupKey[] = ["practice", "compete", "resources"];
-
+// Five link columns — the four main tabs plus Help — generated from the
+// same NAV_TABS / HELP_LINKS data as the header menus, so a page added to
+// the nav can't silently go missing from the footer. A plain server
+// component: it no longer needs the pathname (the Home page now shows the
+// shared header and footer like every other page).
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/") return null;
+  const columns = [
+    ...NAV_TABS.map((tab) => ({
+      key: tab.key,
+      title: tab.label,
+      links: tab.items.map((item) => ({ href: item.href, label: item.label })),
+    })),
+    {
+      key: "help",
+      title: "Help",
+      links: HELP_LINKS.map((item) => ({ href: item.href, label: item.label })),
+    },
+  ];
 
   return (
-    <footer className="site-footer">
-      <div className="wrap site-footer-grid">
-        <div className="site-footer-brand">
-          <Link href="/" className="site-footer-logo">
-            <span aria-hidden className="site-footer-logo-mark">
-              &gt;_
-            </span>
-            TypeGenius
-          </Link>
-          <p className="sub site-footer-tagline">
-            A free typing test, practice drills, arcade games and certification — no account required.
-          </p>
+    <footer className="tg-footer">
+      <div className="tg-footer-inner">
+        <div className="tg-footer-grid">
+          <div className="tg-footer-brand">
+            <Link href="/" className="tg-logo">
+              <span aria-hidden className="tg-logo-mark">
+                &gt;_
+              </span>
+              TypeGenius
+            </Link>
+            <p>Test your typing speed, practice, play and compete. Free, no account needed.</p>
+          </div>
+
+          {columns.map((column) => (
+            <nav key={column.key} aria-label={column.title}>
+              <div className="tg-footer-title">{column.title}</div>
+              <div className="tg-footer-links">
+                {column.links.map((link) => (
+                  <Link key={link.href} href={link.href} className="tg-footer-link">
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          ))}
         </div>
 
-        {GROUP_ORDER.map((group) => (
-          <div key={group}>
-            <div className="site-footer-col-title">{NAV_GROUP_LABELS[group]}</div>
-            <div className="site-footer-links">
-              {NAV_ITEMS.filter((item) => item.group === group).map((item) => (
-                <Link key={item.href} href={item.href} className="sub site-footer-link">
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="site-footer-bottom-border">
-        <div className="wrap sub site-footer-bottom">
+        <div className="tg-footer-bottom">
           <span>© {new Date().getFullYear()} TypeGenius. All rights reserved.</span>
-          <span>Typing speed, practice, games, analytics and certification.</span>
+          <span>Typing test, practice, games and certificates.</span>
         </div>
       </div>
     </footer>

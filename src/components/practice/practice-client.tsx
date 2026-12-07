@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { useDashboardBase } from "@/lib/dashboard-base";
 import { DRILL_CATEGORIES, type Drill, type DrillCategory } from "@/lib/practice/drills";
 import { TypingTest } from "@/components/typing/typing-test";
 
 export function PracticeClient() {
+  const base = useDashboardBase();
   const [category, setCategory] = useState<DrillCategory | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);
 
@@ -61,6 +64,17 @@ export function PracticeClient() {
         Short, focused drills by category — pick one, type it, and move to the next.
         Results still save to your history.
       </p>
+      <Link
+        href={`${base}/smart-practice`}
+        className="card"
+        style={{ display: "block", maxWidth: 560, marginBottom: "var(--space-4)", textDecoration: "none", color: "inherit" }}
+      >
+        <span className="pill">✨ NEW</span>
+        <h3 style={{ margin: "8px 0 6px" }}>Smart Practice</h3>
+        <p className="sub" style={{ margin: 0, fontSize: 14 }}>
+          Drills built from your own weak spots — the keys, letter pairs and words you miss or type slowly. →
+        </p>
+      </Link>
       <div
         style={{
           display: "grid",

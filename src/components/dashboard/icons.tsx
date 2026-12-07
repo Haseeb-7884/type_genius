@@ -273,3 +273,90 @@ export function FlagIcon(props: IconProps) {
     </Icon>
   );
 }
+
+// Smart Practice nav entry (lib/nav.ts, dashboard/user-nav.ts) — a four-point
+// sparkle with a small one beside it: "practice that adapts to you".
+export function SparkIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3z" />
+      <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" />
+    </Icon>
+  );
+}
+
+// Home redesign (components/home/home-page.tsx, components/layout/*) —
+// small set of extra glyphs the new header, hero and cards need.
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <polyline points="5 12.5 10 17.5 19 7" />
+    </Icon>
+  );
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <polyline points="13 5 20 12 13 19" />
+    </Icon>
+  );
+}
+
+export function ChevronUpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <polyline points="6 15 12 9 18 15" />
+    </Icon>
+  );
+}
+
+export function TrendingUpIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <polyline points="3 17 9.5 10.5 13.5 14.5 21 7" />
+      <polyline points="15 7 21 7 21 13" />
+    </Icon>
+  );
+}
+
+// Certificates page — "Download PDF" button.
+export function DownloadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v12" />
+      <polyline points="7 10.5 12 15.5 17 10.5" />
+      <path d="M4 19.5h16" />
+    </Icon>
+  );
+}
+
+// Games hub (components/games/games-hub-client.tsx) — search field, the
+// Reflex and Math category tiles.
+export function SearchIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <line x1="16" y1="16" x2="21" y2="21" />
+    </Icon>
+  );
+}
+
+export function ZapIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8z" />
+    </Icon>
+  );
+}
+
+export function CalculatorIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="5" y="2.5" width="14" height="19" rx="2.5" />
+      <rect x="8" y="5.5" width="8" height="4" rx="1" />
+      <path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01" />
+    </Icon>
+  );
+}

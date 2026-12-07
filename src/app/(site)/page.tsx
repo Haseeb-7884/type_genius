@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeClient } from "@/components/home/home-client";
+import { HomePage } from "@/components/home/home-page";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -24,11 +24,11 @@ const jsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
-export default function HomePage() {
+export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <HomeClient />
+      <HomePage />
     </>
   );
 }

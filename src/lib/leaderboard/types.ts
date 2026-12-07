@@ -42,7 +42,7 @@ export const BOARDS: readonly BoardMeta[] = [
   {
     id: "speed",
     label: "Typing speed",
-    blurb: `Each player's best net WPM (speed after subtracting mistakes). Only tests of ${MIN_SECONDS}+ seconds with ${MIN_ACCURACY}%+ accuracy count.`,
+    blurb: `Each player's best net WPM (speed after subtracting mistakes). Only verified standard and benchmark tests count — typed by hand, ${MIN_SECONDS}+ seconds, ${MIN_ACCURACY}%+ accuracy.`,
     scoreHeader: "Net WPM",
     detailHeader: "Accuracy",
     hasPeriods: true,

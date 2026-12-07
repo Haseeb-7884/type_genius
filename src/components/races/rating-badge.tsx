@@ -2,8 +2,8 @@
 
 import { isProvisional, PROVISIONAL_GAMES, tierFor } from "@/lib/races/rating";
 
-// One colour per tier (Bronze → Master), dark enough to read as text on the
-// light card and still legible on the dark theme.
+// One colour per tier (Bronze → Master). The badge text mixes this with the
+// page text colour (see below) so it reads on the light and the dark theme.
 const TIER_COLORS = ["#b4783c", "#64748b", "#b8860b", "#0f9d92", "#2563eb", "#9333ea"];
 
 export function tierColor(rating: number): string {
@@ -38,8 +38,10 @@ export function RatingBadge({ rating, games, showTier = true, size = "sm" }: Rat
         borderRadius: 999,
         border: `1px solid color-mix(in srgb, ${color} 40%, transparent)`,
         background: `color-mix(in srgb, ${color} 12%, transparent)`,
-        color,
-        fontSize: size === "md" ? 14 : 11,
+        // Mixed with the page text colour so the tier hue stays readable on
+        // both themes (darker in light mode, lighter in dark mode).
+        color: `color-mix(in srgb, ${color} 72%, var(--text))`,
+        fontSize: size === "md" ? 14 : 12,
         fontWeight: 800,
         whiteSpace: "nowrap",
         lineHeight: 1.4,

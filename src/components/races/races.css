@@ -1,0 +1,1005 @@
+/* ─── Live races (rc-) ──────────────────────────────────────────────────────
+   Same design language as Home / Certificates / Games (docs/HOME_REDESIGN.md):
+   token colours only, 20px cards, one brand colour, light + dark from
+   <html data-theme>. Covers every screen of the flow: hub, lobby, race,
+   results. Also mounted inside /dashboard, so it relies only on globals.css
+   tokens, .wrap and app/buttons.css (all global). */
+
+.rc-root {
+  padding: clamp(32px, 5vw, 56px) 0 clamp(56px, 8vw, 96px);
+}
+
+.rc-stack {
+  display: grid;
+  gap: 20px;
+}
+
+/* ── Page header ─────────────────────────────────────────────────────── */
+
+.rc-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+}
+
+.rc-h1 {
+  margin: 10px 0 0;
+  font-size: clamp(32px, 4.4vw, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.rc-lead {
+  max-width: 640px;
+  margin: 14px 0 28px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ── Building blocks ─────────────────────────────────────────────────── */
+
+.rc-card {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 7px 25px rgba(15, 23, 42, 0.05);
+}
+
+.rc-h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.rc-sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.rc-small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.rc-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rc-tag-muted {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.rc-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--sz, 30px);
+  height: var(--sz, 30px);
+  border-radius: 999px;
+  background: var(--lane, var(--brand));
+  color: #fff;
+  font-size: calc(var(--sz, 30px) * 0.4);
+  font-weight: 800;
+}
+
+.rc-alert {
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bad);
+}
+
+.rc-note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.rc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+/* ── Hub: "Ready to race?" ───────────────────────────────────────────── */
+
+.rc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.rc-hero-main .rc-sub {
+  max-width: 520px;
+}
+
+.rc-rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 24px;
+}
+
+.rc-field {
+  display: block;
+  max-width: 340px;
+  margin-top: 20px;
+}
+
+.rc-field .rc-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.rc-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rc-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.rc-racing-as {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+
+.rc-hero .tg-btn-lg {
+  margin-top: 24px;
+}
+
+/* Illustrative race (hub only, decorative) */
+
+.rc-preview {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-2);
+}
+
+.rc-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.rc-preview .rc-lane + .rc-lane {
+  margin-top: 16px;
+}
+
+.rc-preview .rc-fill {
+  transform-origin: left center;
+  transform: scaleX(var(--to, 0.6));
+  animation: rc-run var(--dur, 7s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes rc-run {
+  0% {
+    transform: scaleX(0.04);
+  }
+  75%,
+  100% {
+    transform: scaleX(var(--to, 0.6));
+  }
+}
+
+/* ── Progress lanes (hub preview + live race) ────────────────────────── */
+
+.rc-lanes {
+  display: grid;
+  gap: 16px;
+}
+
+.rc-lane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.rc-lane-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.rc-lane-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-lane-stat {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.rc-lane.is-gone {
+  opacity: 0.5;
+}
+
+.rc-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+
+.rc-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lane, var(--brand));
+}
+
+.rc-fill.is-live {
+  transition: width 0.25s linear;
+}
+
+.rc-you {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ── Stats ───────────────────────────────────────────────────────────── */
+
+.rc-stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.rc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.rc-tile {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.rc-tile-value {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.rc-tile-label {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rc-recent {
+  margin-top: 22px;
+}
+
+.rc-recent-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.rc-recent-row b {
+  font-weight: 800;
+}
+
+.rc-recent-meta {
+  color: var(--muted);
+}
+
+.rc-empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
+
+.rc-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--icon-accent);
+}
+
+.rc-empty p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ── How it works ────────────────────────────────────────────────────── */
+
+.rc-how {
+  margin-top: clamp(36px, 5vw, 56px);
+}
+
+.rc-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.rc-step {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.rc-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--brand-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.rc-step h3,
+.rc-tiers-card h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.rc-step p,
+.rc-tiers-card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.rc-tiers-card {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.rc-tiers {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-tier {
+  padding: 12px 10px;
+  border: 1px solid color-mix(in srgb, var(--tier) 38%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tier) 10%, transparent);
+  text-align: center;
+}
+
+.rc-tier b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--tier) 72%, var(--text));
+}
+
+.rc-tier span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── Lobby ───────────────────────────────────────────────────────────── */
+
+.rc-lobby-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.rc-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rc-status-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--icon-accent);
+}
+
+.rc-status-icon.is-found {
+  background: color-mix(in srgb, var(--good-text) 14%, transparent);
+  color: var(--good-text);
+}
+
+.rc-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid color-mix(in srgb, var(--brand) 25%, transparent);
+  border-top-color: var(--brand);
+  border-radius: 999px;
+  animation: rc-spin 0.9s linear infinite;
+}
+
+@keyframes rc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rc-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rc-players {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: rc-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rc-player.is-me {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: var(--soft);
+}
+
+.rc-player.is-out .rc-avatar,
+.rc-player.is-out .rc-player-name {
+  opacity: 0.55;
+}
+
+.rc-player-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+.rc-player-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ── Race arena ──────────────────────────────────────────────────────── */
+
+.rc-banner {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.rc-count-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(56px, 9vw, 84px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand-text);
+  animation: rc-tick 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rc-tick {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rc-go {
+  display: inline-block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--good-text);
+  animation: rc-tick 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rc-banner-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.rc-banner .rc-small {
+  margin: 6px 0 0;
+}
+
+.rc-arena-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.rc-arena-tiles .rc-tile-value {
+  font-size: 22px;
+}
+
+.rc-typer-wrap {
+  margin-top: 22px;
+}
+
+.rc-typer {
+  position: relative;
+  min-height: 150px;
+  padding: 22px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  line-height: 1.75;
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rc-typer.is-active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.rc-typer:not(.is-active) {
+  cursor: default;
+}
+
+.rc-ch {
+  color: var(--muted);
+}
+
+.rc-ch.is-ok {
+  color: var(--good-text);
+}
+
+.rc-ch.is-bad {
+  color: var(--bad);
+  border-bottom: 2px solid var(--bad);
+}
+
+.rc-ch.is-cur {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  border-radius: 3px;
+}
+
+.rc-typer-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: none;
+  outline: none;
+  cursor: text;
+}
+
+.rc-arena-foot {
+  margin-top: 18px;
+}
+
+/* ── Results ─────────────────────────────────────────────────────────── */
+
+.rc-result-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.rc-medal {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--icon-accent);
+}
+
+.rc-medal.is-win {
+  background: color-mix(in srgb, var(--gold-text) 16%, transparent);
+  color: var(--gold-text);
+  animation: rc-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+@keyframes rc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rc-result-h {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.rc-xp {
+  margin-left: 6px;
+  font-weight: 800;
+  color: var(--brand-text);
+}
+
+.rc-rating-update {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.rc-rating-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rc-delta {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rc-delta.is-up {
+  color: var(--good-text);
+}
+
+.rc-delta.is-down {
+  color: var(--bad);
+}
+
+.rc-verdict {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rc-verdict.is-ok {
+  color: var(--good-text);
+}
+
+.rc-verdict.is-bad {
+  color: var(--bad);
+}
+
+.rc-standings {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-stand {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: rc-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.rc-stand.is-me {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: var(--soft);
+}
+
+.rc-place {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.rc-place.is-first {
+  background: color-mix(in srgb, var(--gold-text) 16%, transparent);
+  color: var(--gold-text);
+}
+
+.rc-stand-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 800;
+}
+
+.rc-stand-stat {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--muted);
+}
+
+.rc-signin {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.rc-signin a {
+  color: var(--brand-text);
+  font-weight: 800;
+}
+
+/* ── Motion (transform / opacity only) ───────────────────────────────── */
+
+@keyframes rc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rc-head,
+.rc-stack > * {
+  animation: rc-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rc-stack > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.rc-stack > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .rc-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rc-preview {
+    display: none;
+  }
+
+  .rc-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rc-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rc-arena-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rc-recent-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .rc-recent-row .rc-recent-date {
+    grid-column: 1 / -1;
+    margin-top: -6px;
+    font-size: 12px;
+  }
+
+  .rc-stand {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .rc-stand-stat {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .rc-typer {
+    padding: 16px;
+  }
+
+  .rc-empty {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rc-actions .tg-btn,
+  .rc-hero .tg-btn-lg {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-head,
+  .rc-stack > *,
+  .rc-player,
+  .rc-stand,
+  .rc-count-num,
+  .rc-go,
+  .rc-medal.is-win {
+    animation: none;
+  }
+
+  .rc-preview .rc-fill {
+    animation: none;
+  }
+
+  .rc-spinner {
+    animation-duration: 2.4s;
+  }
+
+  .rc-fill.is-live,
+  .rc-input,
+  .rc-typer {
+    transition: none;
+  }
+}
+
+/* ── Small screens / touch ───────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .rc-tag,
+  .rc-you,
+  .rc-tile-label {
+    font-size: 12px;
+  }
+
+  .rc-lanes {
+    gap: 12px;
+  }
+
+  .rc-arena-tiles {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .rc-tile {
+    padding: 10px 8px;
+  }
+
+  .rc-player {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .rc-player-end {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-left: 42px;
+  }
+}

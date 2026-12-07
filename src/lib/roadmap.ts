@@ -39,13 +39,6 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
     ],
   },
   {
-    label: "Phase 2 · Competitive",
-    items: [
-      { label: "Anti-Cheat", description: "Anti-cheat and leaderboard integrity checks so ranked results can be trusted." },
-      { label: "Adaptive Drilling", description: "An adaptive drilling engine that targets each student's specific weak keys and words." },
-    ],
-  },
-  {
     label: "Phase 3 · Credibility",
     items: [
       { label: "Classrooms", description: "Classroom / teacher mode — a teacher view over a group of students' progress." },

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { RacePlayer, RaceProgress } from "@/lib/races/types";
 import { RatingBadge } from "./rating-badge";
 
@@ -7,6 +8,11 @@ import { RatingBadge } from "./rating-badge";
 // site's blue→purple brand range plus three accents that stay readable on
 // both themes.
 export const LANE_COLORS = ["var(--brand)", "#7c3aed", "#16a34a", "#f59e0b", "#ec4899"];
+
+/** Typed helper for passing CSS custom properties through `style`. */
+export function cssVars(vars: Record<string, string | number>): CSSProperties {
+  return vars as CSSProperties;
+}
 
 export function ordinal(n: number): string {
   const mod100 = n % 100;
@@ -32,7 +38,7 @@ interface RaceTrackProps {
 /** One progress lane per racer. Widths animate between the ~4/s updates so movement looks continuous. */
 export function RaceTrack({ players, progress, left, meId, totalChars }: RaceTrackProps) {
   return (
-    <div style={{ display: "grid", gap: 14 }} role="list" aria-label="Race progress">
+    <div className="rc-lanes" role="list" aria-label="Race progress">
       {players.map((player, i) => {
         const p = progress[player.id];
         const pct = p ? Math.min(100, Math.round((p.pos / Math.max(1, totalChars)) * 100)) : 0;
@@ -40,31 +46,17 @@ export function RaceTrack({ players, progress, left, meId, totalChars }: RaceTra
         const color = LANE_COLORS[i % LANE_COLORS.length];
         const isMe = player.id === meId;
         return (
-          <div key={player.id} role="listitem" style={{ opacity: gone ? 0.5 : 1 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                <span
-                  aria-hidden
-                  style={{
-                    width: 22,
-                    height: 22,
-                    flexShrink: 0,
-                    borderRadius: 999,
-                    background: color,
-                    color: "#fff",
-                    display: "grid",
-                    placeItems: "center",
-                    fontSize: 10,
-                    fontWeight: 900,
-                  }}
-                >
+          <div key={player.id} role="listitem" className={`rc-lane${gone ? " is-gone" : ""}`} style={cssVars({ "--lane": color })}>
+            <div className="rc-lane-head">
+              <span className="rc-lane-who">
+                <span aria-hidden className="rc-avatar" style={cssVars({ "--sz": "24px" })}>
                   {initials(player.name)}
                 </span>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{player.name}</span>
-                {isMe && <span className="pill">You</span>}
+                <span className="rc-lane-name">{player.name}</span>
+                {isMe && <span className="rc-you">You</span>}
                 <RatingBadge rating={player.rating} games={player.games} showTier={false} />
               </span>
-              <span className="sub" style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
+              <span className="rc-lane-stat">
                 {gone
                   ? "Left the race"
                   : p?.finished
@@ -78,17 +70,9 @@ export function RaceTrack({ players, progress, left, meId, totalChars }: RaceTra
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label={`${player.name} progress`}
-              style={{ height: 12, borderRadius: 999, background: "var(--soft)", overflow: "hidden" }}
+              className="rc-bar"
             >
-              <div
-                style={{
-                  height: "100%",
-                  width: `${pct}%`,
-                  background: color,
-                  borderRadius: 999,
-                  transition: "width 0.25s linear",
-                }}
-              />
+              <div className="rc-fill is-live" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );

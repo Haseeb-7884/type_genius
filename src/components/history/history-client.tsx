@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { getGuestResults } from "@/lib/typing/guest-storage";
 import { useDashboardBase } from "@/lib/dashboard-base";
+import { useIsClient } from "@/lib/use-is-client";
 import type { TestMode, TestResult } from "@/lib/types";
 
 // Mirrors the localStorage key guest-storage.ts uses for saved results.
@@ -66,11 +67,17 @@ function buildCsv(rows: TestResult[]): string {
 }
 
 export function HistoryClient() {
-  // Lazy initializer (same pattern as the typing test's settings read) —
-  // reads localStorage exactly once on mount, not synchronously in an
-  // effect body.
+  // Saved results live in localStorage, which the server can't see: read
+  // them only after hydration (useIsClient) so the first client render
+  // matches the server HTML; `version` re-reads after the history is cleared.
   const base = useDashboardBase();
-  const [results, setResults] = useState<TestResult[]>(() => getGuestResults());
+  const isClient = useIsClient();
+  const [version, setVersion] = useState(0);
+  const results = useMemo<TestResult[]>(
+    () => (isClient ? getGuestResults() : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isClient, version]
+  );
   const [filter, setFilter] = useState<ModeFilter>("all");
 
   const filtered = results.filter((r) => matchesFilter(r, filter));
@@ -98,7 +105,7 @@ export function HistoryClient() {
     } catch {
       // Storage unavailable — nothing to clear.
     }
-    setResults([]);
+    setVersion((v) => v + 1);
   }
 
   return (

@@ -117,9 +117,9 @@ function LeaderboardApp() {
     if (scope && myCountry && scope !== myCountry) {
       notRanked = `You're listed under ${countryName(myCountry)}, so you won't appear on ${countryName(scope)}'s board.`;
     } else if (board === "speed") {
-      notRanked = `You're not ranked here yet — finish a typing test of ${MIN_SECONDS}+ seconds with ${MIN_ACCURACY}%+ accuracy${
+      notRanked = `You're not ranked here yet — finish a verified typing test (typed by hand, ${MIN_SECONDS}+ seconds, ${MIN_ACCURACY}%+ accuracy)${
         period !== "all" ? ` within ${periodMeta.hint}` : ""
-      }.`;
+      } while signed in. Tests from before the integrity check don't count.`;
     } else {
       notRanked = `You'll appear after ${MIN_RANKED_RACES} rated races — play some in Live Races.`;
     }

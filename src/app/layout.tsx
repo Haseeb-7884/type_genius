@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./buttons.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/layout/theme-provider";
 import { AuthSyncProvider } from "@/components/auth/auth-sync-provider";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
@@ -17,6 +18,17 @@ import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 // full-height shell instead (see admin/layout.tsx) — that's also why this
 // file stays free of any "min-h-screen flex flex-col" body styling: that
 // belongs to whichever child layout actually needs a footer pushed down.
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Lets env(safe-area-inset-*) work on notched phones in landscape.
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F8FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
@@ -54,7 +66,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getGuestResults } from "@/lib/typing/guest-storage";
 import { useDashboardBase } from "@/lib/dashboard-base";
+import { reasonText } from "@/lib/anticheat/verdict";
 
 /**
  * The visitor's own best runs on this device (synced across their devices when
@@ -50,7 +51,18 @@ export function PersonalBests() {
               <span className="lb-rank" data-podium={i < 3 ? i + 1 : undefined}>
                 {i + 1}
               </span>
-              <span style={{ fontWeight: 700, flex: 1 }}>You</span>
+              <span style={{ fontWeight: 700, flex: 1 }}>
+                You
+                {r.verified === false && (
+                  <span
+                    className="sub"
+                    style={{ fontSize: 11, fontWeight: 700, marginLeft: 8 }}
+                    title={(r.flags ?? []).map(reasonText).join("; ") || "Not verified"}
+                  >
+                    not ranked
+                  </span>
+                )}
+              </span>
               <span className="sub" style={{ fontSize: 13 }}>
                 {r.accuracy}% acc
               </span>

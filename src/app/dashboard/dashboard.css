@@ -35,6 +35,15 @@
 /* .wrap's own max-width + side padding (globals.css) would double up with
    .ud-content's — neutralize just the horizontal side so embedded pages
    sit flush in the shell's own gutter instead of a second, narrower one. */
+/* Redesigned pages mounted here (certificates, games, live races): the shell
+   already provides the outer padding, so drop their own top spacing. */
+.ud-content .cr-root,
+.ud-content .gm-root,
+.ud-content .rc-root {
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
 .ud-content .wrap {
   max-width: none;
   padding-left: 0;

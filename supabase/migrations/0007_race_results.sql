@@ -13,6 +13,19 @@
 -- leaderboard view and certificates, and race speeds are self-reported by the
 -- browser — they must not be able to pollute either until the anti-cheat item
 -- (item 8) exists.
+-- Re-run protection: once 0010 is installed this file has necessarily been applied
+-- already, and running it again would undo part of 0010's integrity checks.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'results' and column_name = 'verified'
+  ) then
+    raise exception '0010_anticheat.sql is already installed, so this file was applied before - skip it. Running it again would undo 0010.';
+  end if;
+end
+$$;
+
 create table if not exists public.race_results (
   id uuid primary key default gen_random_uuid(),
   race_id text not null,
@@ -37,10 +50,12 @@ create index if not exists race_results_user_id_created_at_idx
 
 alter table public.race_results enable row level security;
 
+drop policy if exists "users view their own race results" on public.race_results;
 create policy "users view their own race results"
   on public.race_results for select
   using (auth.uid() = user_id);
 
+drop policy if exists "users insert their own race results" on public.race_results;
 create policy "users insert their own race results"
   on public.race_results for insert
   with check (auth.uid() = user_id);

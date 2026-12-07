@@ -10,6 +10,10 @@ import {
 } from "@/lib/typing/text-library";
 import { buildCharStates, computeLiveMetrics } from "@/lib/typing/metrics";
 import { persistResult } from "@/lib/typing/save-result";
+import { ProofRecorder } from "@/lib/anticheat/proof";
+import { StatsCollector } from "@/lib/drills/stats";
+import { commitSessionStats } from "@/lib/drills/store";
+import type { ResultVerdict } from "@/lib/anticheat/verdict";
 import { getSettings } from "@/lib/storage/settings";
 import type { TestMode, TestResult } from "@/lib/types";
 import { ResultCard } from "./result-card";
@@ -89,6 +93,15 @@ export function TypingTest({
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  // What the account decided about the finished run (see lib/anticheat). It
+  // carries the run it belongs to, so a slow answer for a previous run can
+  // never show up under a newer one.
+  const [verdict, setVerdict] = useState<{ run: TestResult; verdict: ResultVerdict } | null>(null);
+  // Logs the timing of every keystroke (never which keys) as proof of the run.
+  const [recorder] = useState(() => new ProofRecorder());
+  // Counts, per key / letter pair / word, how often it was typed, missed and how fast — the raw
+  // material for Smart Practice (lib/drills). Never keeps the text itself.
+  const [collector] = useState(() => new StatsCollector());
   // Read once per mount (lazy initializer, same pattern as the theme
   // provider) rather than subscribing — the Settings page is a different
   // route, so a full navigation already picks up any change.
@@ -160,10 +173,13 @@ export function TypingTest({
       setNowMs(null);
       setFinished(false);
       setResult(null);
+      setVerdict(null);
       setSaveStatus("idle");
+      recorder.reset();
+      collector.reset();
       requestAnimationFrame(() => inputRef.current?.focus());
     },
-    [mode, wordCount, variant, customText, textSource]
+    [mode, wordCount, variant, customText, textSource, recorder, collector]
   );
 
   const finish = useCallback(
@@ -186,15 +202,19 @@ export function TypingTest({
         mode,
         errorMap: metrics.errorsByChar,
         isBenchmark: variant === "benchmark",
+        source: variant === "custom" ? "custom" : variant === "benchmark" ? "benchmark" : "test",
       };
       setResult(r);
+      // Before onComplete, so anything reacting to the finished run sees the new counters queued first.
+      void commitSessionStats(collector.snapshot());
       onComplete?.(r);
       setSaveStatus("saving");
-      persistResult(r).then(() => {
+      persistResult(r, recorder.encode()).then(({ verdict: pending }) => {
         setSaveStatus("saved");
+        void pending.then((v) => setVerdict({ run: r, verdict: v }));
       });
     },
-    [duration, mode, startedAt, variant, onComplete]
+    [duration, mode, startedAt, variant, onComplete, recorder, collector]
   );
 
   // Single timer loop for the whole run: ticks the live display every
@@ -249,6 +269,9 @@ export function TypingTest({
     }
 
     if (value.length > target.length) return; // ignore overflow typing
+    const stamp = Date.now();
+    recorder.record(value, target, stamp);
+    collector.record(value, target, stamp);
     setTyped(value);
 
     if (completesOnLength && value.length >= target.length) {
@@ -345,7 +368,12 @@ export function TypingTest({
       )}
 
       {result ? (
-        <ResultCard result={result} saveStatus={saveStatus} onRestart={() => resetTest()} />
+        <ResultCard
+          result={result}
+          saveStatus={saveStatus}
+          verdict={verdict && verdict.run === result ? verdict.verdict : null}
+          onRestart={() => resetTest()}
+        />
       ) : (
         <div className="card">
           <div

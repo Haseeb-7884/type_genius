@@ -50,6 +50,30 @@ export function mergeRemoteResults(remote: TestResult[]): void {
   }
 }
 
+/** Remembers what the account decided about results it has stored, so the
+ * history can tell ranked runs from unranked ones. Called by the sync layer. */
+export function applyResultVerdicts(
+  rows: { id: string; accepted: boolean; verified: boolean; reasons: string[] }[]
+): void {
+  if (typeof window === "undefined" || rows.length === 0) return;
+  try {
+    const byId = new Map(rows.filter((r) => r.accepted).map((r) => [r.id, r]));
+    if (byId.size === 0) return;
+    let changed = false;
+    const next = getGuestResults().map((r) => {
+      const verdict = r.id ? byId.get(r.id) : undefined;
+      if (!verdict) return r;
+      const sameFlags = (r.flags ?? []).join(",") === verdict.reasons.join(",");
+      if (r.verified === verdict.verified && sameFlags) return r;
+      changed = true;
+      return { ...r, verified: verdict.verified, flags: verdict.reasons };
+    });
+    if (changed) localStorage.setItem(GUEST_RESULTS_KEY, JSON.stringify(next));
+  } catch {
+    // Storage unavailable — the verdict just isn't remembered on this device.
+  }
+}
+
 export function getGuestResults(): TestResult[] {
   if (typeof window === "undefined") return [];
   try {

@@ -39,6 +39,19 @@ begin
 end
 $$;
 
+-- Re-run protection: once 0010 is installed this file has necessarily been applied
+-- already, and running it again would undo part of 0010's integrity checks.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'results' and column_name = 'verified'
+  ) then
+    raise exception '0010_anticheat.sql is already installed, so this file was applied before - skip it. Running it again would undo 0010.';
+  end if;
+end
+$$;
+
 -- ---------------------------------------------------------------------
 -- 1. Close the holes
 -- ---------------------------------------------------------------------
