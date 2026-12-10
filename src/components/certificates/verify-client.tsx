@@ -91,11 +91,11 @@ export function VerifyClient() {
       </div>
 
       {state === "not-found" && (
-        <p style={{ color: "var(--bad)", marginTop: 16 }}>No certificate found with that code.</p>
+        <p style={{ color: "var(--bad-text)", marginTop: 16 }}>No certificate found with that code.</p>
       )}
       {state === "found" && result && (
         <div className="card" style={{ maxWidth: 420, marginTop: 16 }}>
-          <p style={{ color: "var(--good)", fontWeight: 700, margin: "0 0 10px" }}>
+          <p style={{ color: "var(--good-text)", fontWeight: 700, margin: "0 0 10px" }}>
             ✓ Certificate verified{source === "device" ? " (this device)" : ""}
           </p>
           <p style={{ margin: "4px 0" }}>

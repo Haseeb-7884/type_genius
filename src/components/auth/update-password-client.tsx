@@ -42,15 +42,15 @@ export function UpdatePasswordClient() {
 
   if (done) {
     return (
-      <AuthLayout eyebrow="DONE" title="Password updated">
-        <p className="sub" style={{ margin: 0 }}>Taking you back to TypeGenius…</p>
+      <AuthLayout title="Password updated">
+        <p className="auth-note">Taking you back to TypeGenius…</p>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout eyebrow="SET NEW PASSWORD" title="Choose a new password">
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
+    <AuthLayout title="Choose a new password">
+      <form onSubmit={handleSubmit} className="auth-form">
         <div className="auth-field">
           <label className="auth-label" htmlFor="update-password">New password</label>
           <input
@@ -67,7 +67,7 @@ export function UpdatePasswordClient() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit" disabled={submitting}>
+        <button className="tg-btn tg-btn-primary tg-btn-block auth-submit" type="submit" disabled={submitting}>
           {submitting ? "Updating…" : "Update Password"}
         </button>
       </form>

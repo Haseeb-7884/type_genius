@@ -65,9 +65,9 @@ export function LoginClient({ nextPath }: LoginClientProps) {
 
   return (
     <AuthLayout
-      eyebrow="SIGN IN"
+      tab="login"
       title="Welcome back"
-      subtitle="Sign in to sync your results, custom tests and certificates across devices."
+      subtitle="Sign in to sync your results and certificates across devices."
     >
       <GoogleButton />
       <div className="auth-divider">
@@ -76,7 +76,7 @@ export function LoginClient({ nextPath }: LoginClientProps) {
         <div className="auth-divider-line" />
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
+      <form onSubmit={handleSubmit} className="auth-form">
         <div className="auth-field">
           <label className="auth-label" htmlFor="login-email">Email</label>
           <input
@@ -91,9 +91,9 @@ export function LoginClient({ nextPath }: LoginClientProps) {
         </div>
 
         <div className="auth-field">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div className="auth-label-row">
             <label className="auth-label" htmlFor="login-password">Password</label>
-            <Link href="/auth/forgot-password" className="sub" style={{ fontSize: 12 }}>
+            <Link href="/auth/forgot-password" className="auth-link">
               Forgot password?
             </Link>
           </div>
@@ -110,15 +110,12 @@ export function LoginClient({ nextPath }: LoginClientProps) {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit" disabled={submitting}>
+        <button className="tg-btn tg-btn-primary tg-btn-block auth-submit" type="submit" disabled={submitting}>
           {submitting ? "Signing in…" : "Sign In"}
         </button>
       </form>
 
-      <p className="auth-footnote">
-        No account yet? <Link href="/signup">Create one free</Link>
-      </p>
-      <p className="auth-footnote" style={{ marginTop: 6, fontSize: 12 }}>
+      <p className="auth-note">
         You can keep using TypeGenius fully signed out — accounts are only for cross-device sync.
       </p>
     </AuthLayout>

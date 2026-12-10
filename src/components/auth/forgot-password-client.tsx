@@ -42,13 +42,13 @@ export function ForgotPasswordClient() {
 
   if (sent) {
     return (
-      <AuthLayout eyebrow="CHECK YOUR EMAIL" title="Reset link sent">
-        <p className="sub" style={{ margin: 0 }}>
+      <AuthLayout title="Reset link sent">
+        <p className="auth-note">
           If an account exists for <strong>{email}</strong>, a password reset link is on its
           way. Click it to choose a new password.
         </p>
-        <p className="auth-footnote" style={{ marginTop: 4 }}>
-          <Link href="/login">Back to sign in</Link>
+        <p className="auth-footnote">
+          <Link href="/login">Back to log in</Link>
         </p>
       </AuthLayout>
     );
@@ -56,11 +56,10 @@ export function ForgotPasswordClient() {
 
   return (
     <AuthLayout
-      eyebrow="RESET PASSWORD"
       title="Forgot your password?"
       subtitle="Enter your account email and we'll send you a reset link."
     >
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
+      <form onSubmit={handleSubmit} className="auth-form">
         <div className="auth-field">
           <label className="auth-label" htmlFor="forgot-email">Email</label>
           <input
@@ -76,13 +75,13 @@ export function ForgotPasswordClient() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit" disabled={submitting}>
+        <button className="tg-btn tg-btn-primary tg-btn-block auth-submit" type="submit" disabled={submitting}>
           {submitting ? "Sending…" : "Send Reset Link"}
         </button>
       </form>
 
       <p className="auth-footnote">
-        <Link href="/login">Back to sign in</Link>
+        <Link href="/login">Back to log in</Link>
       </p>
     </AuthLayout>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NAV_TABS, HELP_LINKS } from "@/lib/nav";
+import { LEARN_LINKS } from "@/lib/seo-pages";
 
 // Five link columns — the four main tabs plus Help — generated from the
 // same NAV_TABS / HELP_LINKS data as the header menus, so a page added to
@@ -15,8 +16,15 @@ export function Footer() {
     })),
     {
       key: "help",
-      title: "Help",
-      links: HELP_LINKS.map((item) => ({ href: item.href, label: item.label })),
+      title: "Learn & help",
+      links: [
+        ...LEARN_LINKS,
+        ...HELP_LINKS.filter((item) => item.href !== "/settings").map((item) => ({
+          href: item.href,
+          label: item.label,
+        })),
+        { href: "/settings", label: "Settings" },
+      ],
     },
   ];
 
@@ -50,7 +58,11 @@ export function Footer() {
 
         <div className="tg-footer-bottom">
           <span>© {new Date().getFullYear()} TypeGenius. All rights reserved.</span>
-          <span>Typing test, practice, games and certificates.</span>
+          <span>
+            <Link href="/privacy" className="tg-footer-link">
+              Privacy
+            </Link>
+          </span>
         </div>
       </div>
     </footer>

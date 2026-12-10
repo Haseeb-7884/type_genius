@@ -469,7 +469,7 @@
 }
 
 .cr-note[role="alert"] {
-  color: var(--bad);
+  color: var(--bad-text);
 }
 
 /* ── Issued ──────────────────────────────────────────────────────────── */

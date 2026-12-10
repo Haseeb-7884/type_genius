@@ -7,7 +7,7 @@
 export function ErrorPanel({ message }: { message: string }) {
   return (
     <div className="admin-panel">
-      <div className="admin-empty" style={{ color: "var(--bad)" }}>
+      <div className="admin-empty" style={{ color: "var(--bad-text)" }}>
         Couldn&apos;t load this data: {message}
       </div>
     </div>

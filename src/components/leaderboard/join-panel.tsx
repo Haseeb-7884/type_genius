@@ -173,7 +173,7 @@ export function JoinPanel({ user, authLoading, profile, onChanged }: JoinPanelPr
           </p>
         )}
         {error && (
-          <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--bad)" }}>
+          <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--bad-text)" }}>
             {error}
           </p>
         )}
@@ -228,12 +228,12 @@ export function JoinPanel({ user, authLoading, profile, onChanged }: JoinPanelPr
       </div>
 
       {problem && (
-        <p id="lb-nick-problem" role="alert" style={{ margin: 0, fontSize: 13, color: "var(--bad)" }}>
+        <p id="lb-nick-problem" role="alert" style={{ margin: 0, fontSize: 13, color: "var(--bad-text)" }}>
           {nicknameProblemMessage(problem)}
         </p>
       )}
       {error && (
-        <p role="alert" style={{ margin: 0, fontSize: 13, color: "var(--bad)" }}>
+        <p role="alert" style={{ margin: 0, fontSize: 13, color: "var(--bad-text)" }}>
           {error}
         </p>
       )}

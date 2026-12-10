@@ -3,7 +3,8 @@ import "./globals.css";
 import "./buttons.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/layout/theme-provider";
 import { AuthSyncProvider } from "@/components/auth/auth-sync-provider";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
+import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/lib/seo";
 
 // Poppins is loaded via a plain <link> tag rather than next/font/google:
 // next/font/google needs build-time network access to fonts.googleapis.com,
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: {
     default: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
-    template: "%s — TypeGenius",
+    template: "%s | TypeGenius",
   },
   description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
@@ -53,15 +54,39 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    url: SITE_URL,
+    url: "/",
     title: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
     description: SITE_DESCRIPTION,
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
     description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
   },
+  icons: {
+    icon: [
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  // Search Console / Bing Webmaster ownership tags. Only emitted when the
+  // env var is set (Vercel -> Settings -> Environment Variables); the DNS
+  // TXT method needs neither.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+            ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+            : {}),
+          ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+            ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+            : {}),
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -106,6 +131,7 @@ if ('serviceWorker' in navigator) {
         <ThemeProvider>
           <AuthSyncProvider>{children}</AuthSyncProvider>
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );

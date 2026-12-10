@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { GoogleButton } from "./google-button";
 import { AuthLayout } from "./auth-layout";
+import { trackEvent } from "@/lib/analytics";
 
 export function SignupClient() {
   const router = useRouter();
@@ -51,6 +52,8 @@ export function SignupClient() {
       return;
     }
 
+    trackEvent("sign_up", { method: "email" });
+
     if (data.session) {
       // Email confirmation is off on this project — already signed in.
       // Lands on the new account's dashboard, same destination login-client.tsx
@@ -66,13 +69,13 @@ export function SignupClient() {
 
   if (confirmSent) {
     return (
-      <AuthLayout eyebrow="CHECK YOUR EMAIL" title="Almost there">
-        <p className="sub" style={{ margin: 0 }}>
+      <AuthLayout title="Check your email">
+        <p className="auth-note">
           We sent a confirmation link to <strong>{email}</strong>. Click it to activate your
           account, then come back and sign in.
         </p>
-        <p className="auth-footnote" style={{ marginTop: 4 }}>
-          <Link href="/login">Back to sign in</Link>
+        <p className="auth-footnote">
+          <Link href="/login">Back to log in</Link>
         </p>
       </AuthLayout>
     );
@@ -80,9 +83,9 @@ export function SignupClient() {
 
   return (
     <AuthLayout
-      eyebrow="CREATE ACCOUNT"
+      tab="signup"
       title="Save your progress"
-      subtitle="Free, always. Your existing results on this device come with you."
+      subtitle="Free, always. Your results on this device come with you."
     >
       <GoogleButton />
       <div className="auth-divider">
@@ -91,7 +94,7 @@ export function SignupClient() {
         <div className="auth-divider-line" />
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
+      <form onSubmit={handleSubmit} className="auth-form">
         <div className="auth-field">
           <label className="auth-label" htmlFor="signup-name">Name (optional)</label>
           <input
@@ -134,14 +137,11 @@ export function SignupClient() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button className="btn btn-primary auth-submit" type="submit" disabled={submitting}>
+        <button className="tg-btn tg-btn-primary tg-btn-block auth-submit" type="submit" disabled={submitting}>
           {submitting ? "Creating account…" : "Create Account"}
         </button>
       </form>
 
-      <p className="auth-footnote">
-        Already have an account? <Link href="/login">Sign in</Link>
-      </p>
     </AuthLayout>
   );
 }

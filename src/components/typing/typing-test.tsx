@@ -17,6 +17,7 @@ import type { ResultVerdict } from "@/lib/anticheat/verdict";
 import { getSettings } from "@/lib/storage/settings";
 import type { TestMode, TestResult } from "@/lib/types";
 import { ResultCard } from "./result-card";
+import { trackEvent } from "@/lib/analytics";
 
 const DURATIONS_SECONDS = [30, 60, 120, 180, 300, 600];
 const WORD_COUNTS = [25, 50, 100];
@@ -52,6 +53,9 @@ interface TypingTestProps {
   customLabel?: string;
   heading?: string;
   subheading?: string;
+  /** Starting duration (seconds) for a standard test — lets the /typing-test/<n>-minute
+   * landing pages open with that length already selected. Must be one of DURATIONS_SECONDS. */
+  initialDuration?: number;
   /** Fires once a run finishes and the result is computed (before the async
    * localStorage save resolves), so callers can react immediately — e.g. a
    * custom test page bumping its own play count. */
@@ -69,10 +73,17 @@ export function TypingTest({
   customLabel,
   heading = "Take a Typing Test",
   subheading = "Choose a duration or switch to Word Mode, then just start typing — the timer starts on your first keystroke.",
+  initialDuration,
   onComplete,
 }: TypingTestProps = {}) {
   const [mode, setMode] = useState<TestMode>("text");
-  const [duration, setDuration] = useState(variant === "benchmark" ? 120 : 60);
+  const [duration, setDuration] = useState(
+    variant === "benchmark"
+      ? 120
+      : initialDuration && DURATIONS_SECONDS.includes(initialDuration)
+        ? initialDuration
+        : 60
+  );
   const [wordCount, setWordCount] = useState(25);
   const [textSource, setTextSource] = useState<TextSource>("passage");
   // Deterministic on first render, standard/benchmark included: picking
@@ -208,6 +219,13 @@ export function TypingTest({
       // Before onComplete, so anything reacting to the finished run sees the new counters queued first.
       void commitSessionStats(collector.snapshot());
       onComplete?.(r);
+      trackEvent("test_complete", {
+        net_wpm: Math.round(r.netWpm),
+        accuracy: Math.round(r.accuracy),
+        duration_seconds: r.durationSeconds,
+        mode: r.mode,
+        source: r.source ?? "test",
+      });
       setSaveStatus("saving");
       persistResult(r, recorder.encode()).then(({ verdict: pending }) => {
         setSaveStatus("saved");

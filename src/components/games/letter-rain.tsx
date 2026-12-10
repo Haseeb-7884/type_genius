@@ -121,7 +121,7 @@ export function LetterRain({ level = 1 }: { level?: number }) {
               top: `${d.y}%`,
               fontSize: 24,
               fontWeight: 900,
-              color: "var(--brand)",
+              color: "var(--brand-text)",
             }}
           >
             {d.char}

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/home/home-page";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
+import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "TypeGenius — Free Typing Test, Practice, Games & Certificates",
-  description: SITE_DESCRIPTION,
-  alternates: { canonical: "/" },
-};
+  description:
+    "Free typing test with live WPM and accuracy, plus practice drills, lessons, arcade games, live races and certificates. No account needed.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 // WebApplication structured data (docs/PROJECT_PLAN.md section 2.13 calls
 // for WebApplication + FAQPage JSON-LD — FAQPage already lives on

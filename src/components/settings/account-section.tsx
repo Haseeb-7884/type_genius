@@ -94,7 +94,7 @@ export function AccountSection() {
         </div>
       </label>
 
-      {error && <p style={{ color: "var(--bad)", fontSize: 13, margin: 0 }}>{error}</p>}
+      {error && <p style={{ color: "var(--bad-text)", fontSize: 13, margin: 0 }}>{error}</p>}
 
       <div>
         <button className="btn" onClick={handleSignOut}>Sign Out</button>

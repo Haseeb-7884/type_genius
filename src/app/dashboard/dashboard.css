@@ -206,7 +206,7 @@
 
 .ud-nav-link.is-active {
   background: var(--ud-border-soft);
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 700;
 }
 
@@ -405,7 +405,7 @@
 }
 
 .ud-signout-btn.btn:hover {
-  color: var(--bad);
+  color: var(--bad-text);
   border-color: var(--bad);
 }
 
@@ -529,7 +529,7 @@
   font-size: 26px;
   font-weight: 900;
   letter-spacing: -0.02em;
-  color: var(--brand);
+  color: var(--brand-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -591,7 +591,7 @@
   font-size: 11px;
   font-weight: 700;
   background: color-mix(in srgb, var(--brand) 12%, transparent);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .ud-badge-muted {

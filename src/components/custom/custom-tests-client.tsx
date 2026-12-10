@@ -176,7 +176,7 @@ function CustomTestForm({
             {body.length} characters (minimum {MIN_BODY_LENGTH})
           </p>
         </div>
-        {error && <p style={{ color: "var(--bad)", fontSize: 13, margin: 0 }}>{error}</p>}
+        {error && <p style={{ color: "var(--bad-text)", fontSize: 13, margin: 0 }}>{error}</p>}
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-primary" onClick={handleSubmit}>
             {editing ? "Save Changes" : "Create Test"}

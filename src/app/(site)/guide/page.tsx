@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Typing Guide",
-  description: "A practical guide to improving your typing speed and accuracy with TypeGenius.",
-  alternates: { canonical: "/guide" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "How to Type Faster — Practical Typing Guide",
+  description:
+    "Practical tips to type faster and more accurately: accuracy first, touch typing, short daily practice, regular benchmarks and when to certify.",
+  path: "/guide",
+});
 
 const SECTIONS = [
   {
@@ -46,7 +48,7 @@ export default function GuidePage() {
       <div style={{ display: "grid", gap: 14, maxWidth: 680 }}>
         {SECTIONS.map((s, i) => (
           <div key={s.title} className="card">
-            <div className="mono" style={{ fontSize: 12, fontWeight: 800, color: "var(--brand)", marginBottom: 6 }}>
+            <div className="mono" style={{ fontSize: 12, fontWeight: 800, color: "var(--brand-text)", marginBottom: 6 }}>
               {String(i + 1).padStart(2, "0")}
             </div>
             <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>{s.title}</h2>

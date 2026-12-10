@@ -200,7 +200,7 @@ export function DashboardClient() {
               <div className="ud-progress-bar" style={{ width: `${challengeProgress}%` }} />
             </div>
             {challengeProgress >= 100 && (
-              <p style={{ color: "var(--good)", fontSize: 13, marginTop: 8, marginBottom: 0 }}>✓ Challenge complete!</p>
+              <p style={{ color: "var(--good-text)", fontSize: 13, marginTop: 8, marginBottom: 0 }}>✓ Challenge complete!</p>
             )}
           </div>
         </div>

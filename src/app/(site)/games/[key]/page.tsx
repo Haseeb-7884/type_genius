@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGame } from "@/lib/games/catalog";
+import { pageMetadata } from "@/lib/seo";
 import { GameWithLevels } from "@/components/games/game-with-levels";
 import { WordRush } from "@/components/games/word-rush";
 import { LetterRain } from "@/components/games/letter-rain";
@@ -21,11 +22,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { key } = await params;
   const game = getGame(key);
   if (!game) return { title: "Game" };
-  return {
+  return pageMetadata({
     title: `${game.title} — Free Typing Game`,
     description: `${game.blurb} A free ${game.category.toLowerCase()} typing game, playable instantly, no account required.`,
-    alternates: { canonical: `/games/${key}` },
-  };
+    path: `/games/${key}`,
+  });
 }
 
 export default async function GamePage({ params }: { params: Params }) {

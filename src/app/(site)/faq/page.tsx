@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Frequently asked questions about TypeGenius — accounts, certificates, games and data.",
-  alternates: { canonical: "/faq" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "FAQ — Accounts, Certificates & Leaderboards",
+  description:
+    "Answers about TypeGenius accounts, typing certificates, leaderboards, Smart Practice, how WPM is calculated and where your data is stored.",
+  path: "/faq",
+});
 
 const FAQS = [
   {
@@ -13,7 +15,7 @@ const FAQS = [
   },
   {
     q: "Where is my data stored?",
-    a: "Always on this device first, in your browser's local storage. If you create an account, it's also synced to your TypeGenius account so it follows you to another device — otherwise nothing leaves this browser.",
+    a: "Always on this device first, in your browser's local storage. If you create an account, it's also synced to your TypeGenius account so it follows you to another device — otherwise your results never leave this browser. Anonymous page-view and speed statistics are collected as described in the privacy policy at /privacy.",
   },
   {
     q: "How do I get a certificate?",

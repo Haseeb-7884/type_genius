@@ -336,7 +336,7 @@
 
 .gm-diff-hard {
   background: color-mix(in srgb, var(--bad) 14%, transparent);
-  color: var(--bad);
+  color: var(--bad-text);
 }
 
 .gm-kicker {
