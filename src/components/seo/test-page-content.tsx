@@ -41,7 +41,10 @@ export function TestPageContent() {
           Follow the <Link href="/lessons">touch typing lessons</Link>, fix your weak keys with{" "}
           <Link href="/smart-practice">Smart Practice</Link>, or race other people in{" "}
           <Link href="/races">live typing races</Link>. Reach 40+ WPM and you can download a free{" "}
-          <Link href="/certificates">typing certificate</Link>.
+          <Link href="/certificates">typing certificate</Link>. New to the keyboard? Read{" "}
+          <Link href="/touch-typing-for-beginners">touch typing for beginners</Link>, or{" "}
+          <Link href="/how-to-type-faster">how to type faster</Link> if you already type but want more speed.
+          Applying for a job? See the <Link href="/typing-test-for-jobs">typing test for jobs</Link> guide.
         </p>
       </article>
     </div>

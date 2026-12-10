@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { RelatedGuides } from "@/components/seo/related-guides";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/seo";
 
@@ -144,6 +145,8 @@ export default function AverageTypingSpeedPage() {
             <Link href="/wpm-calculator">WPM calculator</Link> turns them into gross WPM, net WPM and
             accuracy.
           </p>
+
+          <RelatedGuides current={PATH} />
 
           <h2>Sources</h2>
           <ul className="sx-sources">

@@ -528,12 +528,24 @@
   text-decoration: underline;
 }
 
+.tg-footer-learn {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.tg-footer-learn .tg-footer-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
 .tg-footer-bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-top: 48px;
+  margin-top: 24px;
   padding: 20px 0 28px;
   border-top: 1px solid var(--line);
   font-size: 13px;

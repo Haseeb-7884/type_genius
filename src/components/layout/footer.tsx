@@ -16,9 +16,8 @@ export function Footer() {
     })),
     {
       key: "help",
-      title: "Learn & help",
+      title: "Help",
       links: [
-        ...LEARN_LINKS,
         ...HELP_LINKS.filter((item) => item.href !== "/settings").map((item) => ({
           href: item.href,
           label: item.label,
@@ -55,6 +54,17 @@ export function Footer() {
             </nav>
           ))}
         </div>
+
+        <nav className="tg-footer-learn" aria-label="Typing guides and tools">
+          <div className="tg-footer-title">Typing guides &amp; tools</div>
+          <div className="tg-footer-links">
+            {LEARN_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="tg-footer-link">
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
 
         <div className="tg-footer-bottom">
           <span>© {new Date().getFullYear()} TypeGenius. All rights reserved.</span>

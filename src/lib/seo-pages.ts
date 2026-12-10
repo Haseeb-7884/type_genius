@@ -131,19 +131,32 @@ export function getDurationPage(slug: string): DurationPage | undefined {
   return DURATION_PAGES.find((d) => d.slug === slug);
 }
 
-/** Pages linked from the footer's "Learn & help" column and listed in the sitemap. */
+/** Typing guides and tools: linked from the footer, from each other ("More typing guides") and listed in the sitemap. */
+export interface GuideLink {
+  href: string;
+  label: string;
+  priority: number;
+}
+
+export const GUIDES: GuideLink[] = [
+  { href: "/how-to-type-faster", label: "How to type faster", priority: 0.8 },
+  { href: "/touch-typing-for-beginners", label: "Touch typing for beginners", priority: 0.7 },
+  { href: "/typing-speed-by-age", label: "Typing speed by age", priority: 0.7 },
+  { href: "/typing-test-for-jobs", label: "Typing test for jobs", priority: 0.7 },
+  { href: "/average-typing-speed", label: "Average typing speed", priority: 0.8 },
+  { href: "/wpm-calculator", label: "WPM calculator", priority: 0.7 },
+  { href: "/cpm-to-wpm", label: "CPM to WPM converter", priority: 0.6 },
+];
+
+/** Footer "Typing guides & tools" strip. */
 export const LEARN_LINKS: { href: string; label: string }[] = [
   { href: "/typing-test/1-minute", label: "1 minute typing test" },
-  { href: "/typing-test/3-minute", label: "3 minute typing test" },
-  { href: "/typing-test/5-minute", label: "5 minute typing test" },
-  { href: "/average-typing-speed", label: "Average typing speed" },
-  { href: "/wpm-calculator", label: "WPM calculator" },
+  ...GUIDES.map((g) => ({ href: g.href, label: g.label })),
 ];
 
 /** Every SEO content page, for the sitemap. */
 export const CONTENT_PATHS: { path: string; priority: number }[] = [
   ...DURATION_PAGES.map((d) => ({ path: `/typing-test/${d.slug}`, priority: d.slug === "1-minute" ? 0.8 : 0.7 })),
-  { path: "/average-typing-speed", priority: 0.8 },
-  { path: "/wpm-calculator", priority: 0.7 },
+  ...GUIDES.map((g) => ({ path: g.href, priority: g.priority })),
   { path: "/privacy", priority: 0.3 },
 ];

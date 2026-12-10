@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
+import { RelatedGuides } from "@/components/seo/related-guides";
 import { WpmCalculator } from "@/components/seo/wpm-calculator";
 import { SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/seo";
 
@@ -78,6 +79,7 @@ export default function WpmCalculatorPage() {
             <Link href="/average-typing-speed">average typing speed</Link> page, or start improving with
             the <Link href="/lessons">touch typing lessons</Link>.
           </p>
+          <RelatedGuides current={PATH} />
         </article>
       </div>
     </>
