@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { PRIVATE_SEGMENTS, SITE_URL } from "@/lib/seo";
 
 // Next.js file convention — renders at /robots.txt automatically. Mirrors
 // the noindex set directly on admin/layout.tsx and dashboard/layout.tsx:
@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard", "/admin", "/auth"],
+        disallow: PRIVATE_SEGMENTS.map((segment) => `/${segment}`),
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

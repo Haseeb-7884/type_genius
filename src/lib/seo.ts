@@ -11,6 +11,13 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://typegenius
 
 export const SITE_NAME = "TypeGenius";
 
+/**
+ * Top-level URL segments that are private (signed-in app, admin, auth flow,
+ * API). robots.txt disallows them and the sitemap never lists them. A new
+ * private area goes here once and both stay in step.
+ */
+export const PRIVATE_SEGMENTS = ["dashboard", "admin", "auth", "api"];
+
 export const SITE_DESCRIPTION =
   "TypeGenius is a fast, free typing test with WPM, accuracy, net speed, practice drills, benchmarks, custom tests, arcade games and certification.";
 
