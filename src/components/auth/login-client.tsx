@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { GoogleButton } from "./google-button";
 import { AuthLayout } from "./auth-layout";
+import { AuthInput } from "./auth-input";
+import { safeNextPath } from "@/lib/safe-next";
 
 interface LoginClientProps {
   /** Where requireAdmin() (lib/supabase/require-admin.ts) was trying to
@@ -46,7 +48,7 @@ export function LoginClient({ nextPath }: LoginClientProps) {
     // /admin panel instead, checked fresh here (not cached anywhere
     // client-side) since role can only ever change server-side
     // (0003_admin_role.sql locks the column).
-    let destination = nextPath && nextPath.startsWith("/") ? nextPath : "/dashboard";
+    let destination = safeNextPath(nextPath, "/dashboard");
     if (data.user) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -54,7 +56,7 @@ export function LoginClient({ nextPath }: LoginClientProps) {
         .eq("id", data.user.id)
         .single();
       if (profile?.role === "admin") {
-        destination = nextPath && nextPath.startsWith("/admin") ? nextPath : "/admin";
+        destination = destination.startsWith("/admin") ? destination : "/admin";
       }
     }
     setSubmitting(false);
@@ -63,11 +65,19 @@ export function LoginClient({ nextPath }: LoginClientProps) {
     router.refresh();
   }
 
+  // A signed-out visitor who tried to open their dashboard lands here with
+  // ?next=/dashboard — say why, so the redirect doesn't feel random.
+  const wantsDashboard = safeNextPath(nextPath, "/").startsWith("/dashboard");
+
   return (
     <AuthLayout
       tab="login"
       title="Welcome back"
-      subtitle="Sign in to sync your results and certificates across devices."
+      subtitle={
+        wantsDashboard
+          ? "Your dashboard is for registered members. Sign in to continue."
+          : "Sign in to open your dashboard, stats and certificates."
+      }
     >
       <GoogleButton />
       <div className="auth-divider">
@@ -77,36 +87,34 @@ export function LoginClient({ nextPath }: LoginClientProps) {
       </div>
 
       <form onSubmit={handleSubmit} className="auth-form">
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="auth-input"
-          />
-        </div>
+        <AuthInput
+          id="login-email"
+          label="Email"
+          icon="mail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-        <div className="auth-field">
-          <div className="auth-label-row">
-            <label className="auth-label" htmlFor="login-password">Password</label>
+        <AuthInput
+          id="login-password"
+          label="Password"
+          icon="lock"
+          type="password"
+          required
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          labelAside={
             <Link href="/auth/forgot-password" className="auth-link">
               Forgot password?
             </Link>
-          </div>
-          <input
-            id="login-password"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="auth-input"
-          />
-        </div>
+          }
+        />
 
         {error && <p className="auth-error">{error}</p>}
 
@@ -115,8 +123,8 @@ export function LoginClient({ nextPath }: LoginClientProps) {
         </button>
       </form>
 
-      <p className="auth-note">
-        You can keep using TypeGenius fully signed out — accounts are only for cross-device sync.
+      <p className="auth-note auth-note-extra">
+        Typing tests work without an account. Sign in to unlock your personal dashboard.
       </p>
     </AuthLayout>
   );

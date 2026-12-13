@@ -9,9 +9,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
  * This is the standard Supabase SSR session-refresh proxy: Server Components
  * can't write cookies themselves, so an expired access token would never get
  * refreshed without this running first on every request. It does nothing
- * else — no redirects, no route protection. TypeGenius works fully signed
- * out everywhere, so gating routes here would be wrong; each page/component
- * decides for itself what to show a signed-out visitor.
+ * else, with one exception: /dashboard/** belongs to registered members
+ * only, so a visitor with no session is sent to /login (and back afterwards).
+ * Everything else works fully signed out, so each page/component decides for
+ * itself what to show a signed-out visitor.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -44,10 +45,19 @@ export async function proxy(request: NextRequest) {
 
   // Touching auth.getUser() is what actually triggers the refresh (and
   // writes the renewed cookie via setAll above) when the access token has
-  // expired. The returned user isn't used here — this proxy never redirects
-  // on auth state, it just keeps the session current for whichever page
-  // handles that itself.
-  await supabase.auth.getUser();
+  // expired. It also tells us whether anyone is signed in at all.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+  if (!user && (pathname === "/dashboard" || pathname.startsWith("/dashboard/"))) {
+    const login = request.nextUrl.clone();
+    login.pathname = "/login";
+    login.search = "";
+    login.searchParams.set("next", `${pathname}${search}`);
+    return NextResponse.redirect(login);
+  }
 
   return response;
 }
@@ -56,7 +66,8 @@ export const config = {
   matcher: [
     // Skip static assets, images, the manifest/service-worker and anything
     // in /public — none of those read cookies, so refreshing the session
-    // for them is pure overhead.
-    "/((?!_next/static|_next/image|favicon\\.ico|manifest\\.webmanifest|sw\\.js|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // for them is pure overhead. /api/collect (visit statistics) never
+    // reads the session either, and runs on every page view.
+    "/((?!_next/static|_next/image|api/collect|favicon\\.ico|manifest\\.webmanifest|sw\\.js|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

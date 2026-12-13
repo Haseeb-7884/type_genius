@@ -14,6 +14,7 @@ import {
   SparkIcon,
   SettingsIcon,
   ClockIcon,
+  UserIcon,
   type IconProps,
 } from "./icons";
 
@@ -76,7 +77,10 @@ export const USER_NAV_GROUPS: UserNavGroup[] = [
   },
   {
     label: "Account",
-    items: [{ href: "/dashboard/settings", label: "Settings", icon: SettingsIcon }],
+    items: [
+      { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
+      { href: "/dashboard/settings", label: "Settings", icon: SettingsIcon },
+    ],
   },
   {
     label: "Resources",

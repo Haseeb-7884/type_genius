@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthLayout } from "./auth-layout";
+import { AuthInput } from "./auth-input";
 
 export function UpdatePasswordClient() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function UpdatePasswordClient() {
 
   if (done) {
     return (
-      <AuthLayout title="Password updated">
+      <AuthLayout title="Password updated" status="check">
         <p className="auth-note">Taking you back to TypeGenius…</p>
       </AuthLayout>
     );
@@ -51,19 +52,18 @@ export function UpdatePasswordClient() {
   return (
     <AuthLayout title="Choose a new password">
       <form onSubmit={handleSubmit} className="auth-form">
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="update-password">New password</label>
-          <input
-            id="update-password"
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="auth-input"
-          />
-        </div>
+        <AuthInput
+          id="update-password"
+          label="New password"
+          icon="lock"
+          type="password"
+          required
+          minLength={6}
+          autoComplete="new-password"
+          placeholder="Create a new password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
         {error && <p className="auth-error">{error}</p>}
 

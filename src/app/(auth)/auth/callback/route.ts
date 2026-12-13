@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/safe-next";
 
 // Hit by the link inside Supabase's confirmation and password-reset emails
 // (?code=...). Exchanges the one-time code for a real session, then sends
@@ -9,7 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  // Only ever a path on this site: a crafted ?next= must not turn the callback into an open redirect.
+  const next = safeNextPath(searchParams.get("next"), "/dashboard");
 
   if (code) {
     const supabase = await createClient();

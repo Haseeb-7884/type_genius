@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { listAdminResults } from "@/lib/admin/queries";
 import { formatDate, formatNumber } from "@/components/admin/format";
 import { ErrorPanel } from "@/components/admin/error-panel";
 import { reasonText } from "@/lib/anticheat/verdict";
+import { errorMessage } from "@/lib/admin/error-message";
 
 export const metadata: Metadata = { title: "Typing Results" };
 
-export default async function AdminResultsPage() {
+type SearchParams = Promise<{ show?: string }>;
+
+export default async function AdminResultsPage({ searchParams }: { searchParams: SearchParams }) {
+  const { show } = await searchParams;
+  const onlyFlagged = show === "flagged";
+
   let results: Awaited<ReturnType<typeof listAdminResults>> = [];
   let loadError: string | null = null;
 
   try {
-    results = await listAdminResults();
+    results = await listAdminResults(100, { onlyFlagged });
   } catch (err) {
-    loadError = err instanceof Error ? err.message : "Failed to load results.";
+    loadError = errorMessage(err, "Failed to load results.");
   }
 
   return (
@@ -26,12 +33,27 @@ export default async function AdminResultsPage() {
         </p>
       </div>
 
+      <div className="admin-actions" style={{ marginBottom: 16 }}>
+        <nav className="admin-tabs" aria-label="Result filter">
+          <Link href="/admin/results" className="admin-tab" aria-current={onlyFlagged ? undefined : "page"}>
+            Best results
+          </Link>
+          <Link href="/admin/results?show=flagged" className="admin-tab" aria-current={onlyFlagged ? "page" : undefined}>
+            Failed keystroke check
+          </Link>
+        </nav>
+      </div>
+
       {loadError ? (
         <ErrorPanel message={loadError} />
       ) : (
         <div className="admin-panel">
           {results.length === 0 ? (
-            <div className="admin-empty">No signed-in results yet — guest results stay on-device only.</div>
+            <div className="admin-empty">
+              {onlyFlagged
+                ? "No results have failed the keystroke check."
+                : "No signed-in results yet — guest results stay on-device only."}
+            </div>
           ) : (
             <div className="admin-table-wrap">
               <table className="admin-table">

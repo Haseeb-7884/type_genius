@@ -1,0 +1,145 @@
+/* The site's confirmation box (components/ui/confirm-dialog.tsx). It is
+   rendered into <body>, outside the admin and dashboard shells, so it uses
+   only the site-wide theme tokens from globals.css; light, dark and
+   high-contrast all follow <html data-theme>. */
+
+.tgd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  animation: tgd-fade 0.14s ease-out;
+}
+
+.tgd-panel {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 24px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+  font-family: var(--font-sans);
+  animation: tgd-pop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tgd-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--brand-text);
+}
+
+.tgd-panel[data-tone="danger"] .tgd-icon {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad-text);
+}
+
+.tgd-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.tgd-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tgd-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tgd-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tgd-btn:hover {
+  border-color: var(--brand);
+}
+
+.tgd-btn-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.tgd-btn-primary:hover {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.tgd-btn-danger {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.tgd-btn-danger:hover {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.tgd-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.tgd-btn-danger:focus-visible {
+  outline-color: #fca5a5;
+}
+
+@media (max-width: 480px) {
+  .tgd-actions {
+    flex-direction: column-reverse;
+  }
+
+  .tgd-btn {
+    width: 100%;
+  }
+}
+
+@keyframes tgd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tgd-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgd-backdrop,
+  .tgd-panel {
+    animation: none;
+  }
+}

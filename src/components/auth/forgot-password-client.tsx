@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AuthLayout } from "./auth-layout";
+import { AuthInput } from "./auth-input";
 
 export function ForgotPasswordClient() {
   const [email, setEmail] = useState("");
@@ -42,14 +43,14 @@ export function ForgotPasswordClient() {
 
   if (sent) {
     return (
-      <AuthLayout title="Reset link sent">
+      <AuthLayout title="Reset link sent" status="mail">
         <p className="auth-note">
           If an account exists for <strong>{email}</strong>, a password reset link is on its
           way. Click it to choose a new password.
         </p>
-        <p className="auth-footnote">
-          <Link href="/login">Back to log in</Link>
-        </p>
+        <Link href="/login" className="tg-btn tg-btn-primary tg-btn-block auth-submit">
+          Back to log in
+        </Link>
       </AuthLayout>
     );
   }
@@ -60,18 +61,17 @@ export function ForgotPasswordClient() {
       subtitle="Enter your account email and we'll send you a reset link."
     >
       <form onSubmit={handleSubmit} className="auth-form">
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="forgot-email">Email</label>
-          <input
-            id="forgot-email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="auth-input"
-          />
-        </div>
+        <AuthInput
+          id="forgot-email"
+          label="Email"
+          icon="mail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
         {error && <p className="auth-error">{error}</p>}
 

@@ -24,7 +24,7 @@ const SECTIONS = [
   },
   {
     title: "Take a benchmark regularly",
-    body: "The Benchmark test is fixed at 2 minutes so your results are directly comparable over time. Run it weekly and watch your Dashboard trend line move.",
+    body: "The Benchmark test is fixed at 2 minutes so your results are directly comparable over time. Run it weekly and watch your results climb in History (or on your dashboard once you have an account).",
   },
   {
     title: "Turn practice into games when you're tired of drills",

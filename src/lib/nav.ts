@@ -13,7 +13,6 @@ import {
   HistoryIcon,
   HelpCircleIcon,
   SettingsIcon,
-  GridIcon,
   type IconProps,
 } from "@/components/dashboard/icons";
 
@@ -131,12 +130,6 @@ export const NAV_TABS: NavTab[] = [
     label: "Progress",
     tagline: "Track and certify",
     items: [
-      {
-        href: "/dashboard",
-        label: "Dashboard",
-        description: "Your stats and personal bests in one place.",
-        icon: GridIcon,
-      },
       {
         href: "/history",
         label: "History",

@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_SEGMENTS.map((segment) => `/${segment}`),
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    // The blog has its own database-driven sitemap (new posts show up without a rebuild).
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/blog/sitemap.xml`],
   };
 }

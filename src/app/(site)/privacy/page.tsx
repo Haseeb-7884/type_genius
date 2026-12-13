@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { AnalyticsChoiceReset } from "@/components/analytics/google-analytics";
 import { pageMetadata } from "@/lib/seo";
 
-const UPDATED = "2026-12-10";
+const UPDATED = "2026-12-12";
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 export const metadata: Metadata = pageMetadata({
@@ -76,6 +76,14 @@ export default function PrivacyPage() {
             load. They do not use advertising and do not build a profile of you. If Google Analytics is
             switched on for this site, it loads only after you accept it in the banner shown at the bottom
             of the page, and you can decline.
+          </p>
+          <p>
+            We also keep our own simple visit statistics, without cookies: the page you opened, the
+            country your connection comes from, your device type, browser and operating system, and
+            which website sent you. Your IP address is used only to work out the country and is never
+            stored. To count unique visitors we use a random value that changes every day and cannot be
+            traced back to you or followed from one day to the next. Visits from browsers that send Do
+            Not Track or Global Privacy Control are not counted.
           </p>
           <AnalyticsChoiceReset />
 

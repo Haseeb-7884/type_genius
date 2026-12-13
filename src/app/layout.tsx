@@ -4,6 +4,7 @@ import "./buttons.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/layout/theme-provider";
 import { AuthSyncProvider } from "@/components/auth/auth-sync-provider";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
+import { PageViewTracker } from "@/components/analytics/page-view-tracker";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/lib/seo";
 
 // Poppins is loaded via a plain <link> tag rather than next/font/google:
@@ -132,6 +133,7 @@ if ('serviceWorker' in navigator) {
           <AuthSyncProvider>{children}</AuthSyncProvider>
         </ThemeProvider>
         <SiteAnalytics />
+        <PageViewTracker />
       </body>
     </html>
   );

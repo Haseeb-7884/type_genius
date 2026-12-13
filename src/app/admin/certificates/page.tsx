@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { listAdminCertificates } from "@/lib/admin/queries";
 import { formatDate } from "@/components/admin/format";
 import { ErrorPanel } from "@/components/admin/error-panel";
+import { errorMessage } from "@/lib/admin/error-message";
 
 export const metadata: Metadata = { title: "Certificates" };
 
@@ -12,7 +13,7 @@ export default async function AdminCertificatesPage() {
   try {
     certificates = await listAdminCertificates();
   } catch (err) {
-    loadError = err instanceof Error ? err.message : "Failed to load certificates.";
+    loadError = errorMessage(err, "Failed to load certificates.");
   }
 
   return (

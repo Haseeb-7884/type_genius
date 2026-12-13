@@ -1,39 +1,38 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/lib/supabase/use-user";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { friendlyName } from "@/lib/account/avatar";
 import { UserThemeSwitch } from "./user-theme-switch";
 import { USER_NAV_GROUPS } from "./user-nav";
-import { MenuIcon, LogOutIcon, ExternalLinkIcon, PanelLeftIcon, ShieldIcon } from "./icons";
+import { AccountAvatar } from "@/components/account/avatar";
+import { SidebarProfile } from "@/components/account/sidebar-profile";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { MenuIcon, LogOutIcon, ExternalLinkIcon, PanelLeftIcon, ShieldIcon, KeyIcon } from "./icons";
 
-function getInitials(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "G";
-  if (trimmed.includes("@")) return trimmed.slice(0, 1).toUpperCase();
-  const parts = trimmed.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)).toUpperCase();
+export interface UserShellInitial {
+  name: string;
+  email: string;
+  avatarUrl: string | null;
 }
 
 /**
- * The user dashboard's app shell: sidebar + topbar, fixed to the viewport
+ * The member dashboard's app shell: sidebar + topbar, fixed to the viewport
  * exactly like components/admin/admin-shell.tsx, so /dashboard/** reads as
  * one cohesive dashboard app instead of another page inside the marketing
  * site's header/footer chrome (see app/dashboard/layout.tsx, which renders
  * outside the (site) route group for that reason).
  *
- * Unlike AdminShell this never gates on sign-in: guest mode is the
- * permanent default (see AGENTS.md / README "A note on this Next.js
- * version"... and repo-wide convention), so a signed-out visitor gets the
- * full shell and a "Sign In" call to action instead of a redirect, and the
- * Overview page underneath already knows how to render guest-only data.
+ * The dashboard is for registered members only. app/dashboard/layout.tsx and
+ * src/proxy.ts already turn away anyone without a session on the server; the
+ * redirect below covers a session that ends while the page is open (signing
+ * out in another tab, an expired login).
  */
-export function UserShell({ children }: { children: ReactNode }) {
+export function UserShell({ children, initial }: { children: ReactNode; initial: UserShellInitial }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useUser();
@@ -49,6 +48,15 @@ export function UserShell({ children }: { children: ReactNode }) {
       return false;
     }
   });
+
+  const signedOut = !loading && !user;
+  // Set while the member is deliberately signing out, so the "session ended"
+  // redirect below doesn't send them to the login page instead of the home page.
+  const leaving = useRef(false);
+
+  useEffect(() => {
+    if (signedOut && !leaving.current) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [signedOut, router, pathname]);
 
   useEffect(() => {
     if (!user) return;
@@ -79,17 +87,26 @@ export function UserShell({ children }: { children: ReactNode }) {
   }
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
+    leaving.current = true;
+    const { error } = await createClient().auth.signOut();
+    if (error) {
+      leaving.current = false;
+      return;
+    }
+    router.replace("/");
     router.refresh();
   }
 
-  const displayName =
+  // A signed-out visitor sees nothing of the dashboard while being sent to sign in.
+  if (signedOut) return null;
+
+  const fullName =
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
     user?.email ||
-    "Guest";
+    initial.name;
+  const displayName = friendlyName(fullName);
+  const email = user?.email ?? initial.email;
 
   return (
     <div className="ud-shell">
@@ -131,16 +148,20 @@ export function UserShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="ud-sidebar-footer">
-          {isAdmin && (
-            <Link href="/admin" className="ud-nav-link" title="Admin panel">
-              <ShieldIcon aria-hidden />
-              <span>Admin Panel</span>
-            </Link>
-          )}
-          <Link href="/" className="ud-nav-link" title="Back to site">
-            <ExternalLinkIcon aria-hidden />
-            <span>Back to site</span>
-          </Link>
+          <SidebarProfile
+            name={displayName}
+            fallbackAvatar={initial.avatarUrl}
+            profileHref="/dashboard/profile"
+            profileActive={pathname.startsWith("/dashboard/profile")}
+            collapsed={collapsed}
+          >
+            {isAdmin && (
+              <Link href="/admin" className="sbp-extra" title="Admin panel">
+                <ShieldIcon aria-hidden width={16} height={16} />
+                <span>Admin Panel</span>
+              </Link>
+            )}
+          </SidebarProfile>
         </div>
       </aside>
 
@@ -168,37 +189,36 @@ export function UserShell({ children }: { children: ReactNode }) {
 
           <div className="ud-topbar-spacer" />
 
+          <Link href="/" className="ud-topbar-link" title="View the public website">
+            <ExternalLinkIcon aria-hidden width={16} height={16} />
+            <span>View website</span>
+          </Link>
+          <Link
+            href="/dashboard/profile#password"
+            className="ud-topbar-link"
+            title="Change password"
+            aria-label="Change password"
+          >
+            <KeyIcon aria-hidden width={16} height={16} />
+            <span>Change password</span>
+          </Link>
+
+          <NotificationBell />
+
           <UserThemeSwitch />
 
-          {!isSupabaseConfigured() ? null : loading ? (
-            <span style={{ width: 84, height: 32, display: "inline-block" }} aria-hidden />
-          ) : !user ? (
-            <Link href="/login?next=/dashboard" className="btn btn-primary" style={{ fontSize: 13, padding: "8px 14px" }}>
-              Sign In
-            </Link>
-          ) : (
-            <>
-              <div className="ud-account">
-                <span className="ud-avatar" aria-hidden>
-                  {getInitials(displayName)}
-                </span>
-                <div className="ud-account-text">
-                  <div className="ud-account-name">{displayName}</div>
-                  <div className="ud-account-email">{user.email}</div>
-                </div>
-              </div>
+          <div className="ud-account">
+            <AccountAvatar name={displayName} size={32} fallbackUrl={initial.avatarUrl} />
+            <div className="ud-account-text">
+              <div className="ud-account-name">{displayName}</div>
+              <div className="ud-account-email">{email}</div>
+            </div>
+          </div>
 
-              <button
-                type="button"
-                className="btn ud-signout-btn"
-                onClick={handleSignOut}
-                style={{ fontSize: 12, padding: "7px 10px" }}
-              >
-                <LogOutIcon aria-hidden />
-                Sign Out
-              </button>
-            </>
-          )}
+          <button type="button" className="btn ud-signout-btn" onClick={handleSignOut} aria-label="Sign Out" title="Sign Out">
+            <LogOutIcon aria-hidden />
+            <span className="ud-signout-label">Sign Out</span>
+          </button>
         </header>
 
         <main className="ud-content">{children}</main>

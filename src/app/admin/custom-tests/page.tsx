@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { listAdminCustomTests } from "@/lib/admin/queries";
 import { formatDate } from "@/components/admin/format";
 import { ErrorPanel } from "@/components/admin/error-panel";
+import { errorMessage } from "@/lib/admin/error-message";
 
 export const metadata: Metadata = { title: "Custom Tests" };
 
@@ -12,7 +13,7 @@ export default async function AdminCustomTestsPage() {
   try {
     tests = await listAdminCustomTests();
   } catch (err) {
-    loadError = err instanceof Error ? err.message : "Failed to load custom tests.";
+    loadError = errorMessage(err, "Failed to load custom tests.");
   }
 
   return (

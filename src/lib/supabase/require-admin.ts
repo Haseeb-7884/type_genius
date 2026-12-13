@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "./server";
+import { isSupabaseConfigured } from "./config";
 import type { UserRole } from "@/lib/types";
 
 export interface AdminContext {
@@ -31,6 +32,12 @@ export interface AdminContext {
  * go straight to fetching data with the service-role client.
  */
 export async function requireAdmin(): Promise<AdminContext> {
+  // Without Supabase credentials there are no accounts at all (guest-only
+  // mode, see config.ts): send the visitor away instead of crashing with a 500.
+  if (!isSupabaseConfigured()) {
+    redirect("/");
+  }
+
   const supabase = await createClient();
 
   const {

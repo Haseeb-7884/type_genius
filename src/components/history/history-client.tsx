@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { getGuestResults } from "@/lib/typing/guest-storage";
 import { useDashboardBase } from "@/lib/dashboard-base";
 import { useIsClient } from "@/lib/use-is-client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { TestMode, TestResult } from "@/lib/types";
 
 // Mirrors the localStorage key guest-storage.ts uses for saved results.
@@ -73,6 +74,7 @@ export function HistoryClient() {
   const base = useDashboardBase();
   const isClient = useIsClient();
   const [version, setVersion] = useState(0);
+  const { confirm, dialog } = useConfirm();
   const results = useMemo<TestResult[]>(
     () => (isClient ? getGuestResults() : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,10 +97,13 @@ export function HistoryClient() {
     URL.revokeObjectURL(url);
   }
 
-  function handleClear() {
-    const confirmed = window.confirm(
-      "Clear all saved history on this device? This can't be undone."
-    );
+  async function handleClear() {
+    const confirmed = await confirm({
+      title: "Clear your history?",
+      message: "All saved results on this device will be removed. This can't be undone.",
+      confirmLabel: "Clear history",
+      tone: "danger",
+    });
     if (!confirmed) return;
     try {
       localStorage.removeItem(GUEST_RESULTS_KEY);
@@ -110,6 +115,7 @@ export function HistoryClient() {
 
   return (
     <div className="wrap" style={{ paddingTop: 30, paddingBottom: 60 }}>
+      {dialog}
       <div style={{ marginBottom: 18 }}>
         <span className="eyebrow">HISTORY</span>
         <h1 style={{ margin: "10px 0 6px" }}>Your Result History</h1>

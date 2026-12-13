@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CERTIFICATE_WPM_THRESHOLD, type TestResult } from "@/lib/types";
 import { useDashboardBase } from "@/lib/dashboard-base";
+import { useUser } from "@/lib/supabase/use-user";
 import { verdictMessage, type ResultVerdict } from "@/lib/anticheat/verdict";
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
 
 export function ResultCard({ result, saveStatus, verdict = null, onRestart }: Props) {
   const base = useDashboardBase();
+  // The dashboard belongs to registered members only; guests never see a link to it.
+  const { user } = useUser();
   const eligible = result.wpm >= CERTIFICATE_WPM_THRESHOLD;
   const note = verdictMessage(verdict);
 
@@ -83,9 +86,11 @@ export function ResultCard({ result, saveStatus, verdict = null, onRestart }: Pr
         <button className="btn btn-primary" onClick={onRestart}>
           Try Again
         </button>
-        <Link className="btn" href="/dashboard">
-          View Dashboard
-        </Link>
+        {user && (
+          <Link className="btn" href="/dashboard">
+            View Dashboard
+          </Link>
+        )}
       </div>
     </div>
   );

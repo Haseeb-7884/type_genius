@@ -152,6 +152,7 @@ export const GUIDES: GuideLink[] = [
 export const LEARN_LINKS: { href: string; label: string }[] = [
   { href: "/typing-test/1-minute", label: "1 minute typing test" },
   ...GUIDES.map((g) => ({ href: g.href, label: g.label })),
+  { href: "/blog", label: "Blog" },
 ];
 
 /** Every SEO content page, for the sitemap. */

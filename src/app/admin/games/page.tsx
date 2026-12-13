@@ -3,6 +3,7 @@ import { listAdminGameSummaries } from "@/lib/admin/queries";
 import { formatNumber } from "@/components/admin/format";
 import { ErrorPanel } from "@/components/admin/error-panel";
 import { GAMES_CATALOG } from "@/lib/games/catalog";
+import { errorMessage } from "@/lib/admin/error-message";
 
 export const metadata: Metadata = { title: "Game Stats" };
 
@@ -22,7 +23,7 @@ export default async function AdminGamesPage() {
   try {
     summaries = await listAdminGameSummaries();
   } catch (err) {
-    loadError = err instanceof Error ? err.message : "Failed to load game stats.";
+    loadError = errorMessage(err, "Failed to load game stats.");
   }
 
   return (

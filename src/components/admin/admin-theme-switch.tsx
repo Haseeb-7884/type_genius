@@ -30,7 +30,10 @@ export function AdminThemeSwitch() {
       suppressHydrationWarning
     >
       <SunIcon aria-hidden className="admin-theme-switch-icon" />
-      <span className={`admin-theme-switch-track${isDark ? " is-dark" : ""}`}>
+      {/* The "on" look comes from <html data-theme="dark"> in admin.css, not
+          from React state, so the server HTML and the first client render are
+          identical (no hydration mismatch, no knob in the wrong position). */}
+      <span className="admin-theme-switch-track">
         <span className="admin-theme-switch-knob" />
       </span>
       <MoonIcon aria-hidden className="admin-theme-switch-icon" />

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TypingTest } from "@/components/typing/typing-test";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   MIN_BODY_LENGTH,
   createCustomTest,
@@ -18,6 +19,7 @@ type View = { mode: "list" } | { mode: "form"; editing: CustomTest | null } | { 
 export function CustomTestsClient() {
   const [tests, setTests] = useState<CustomTest[]>(() => getCustomTests());
   const [view, setView] = useState<View>({ mode: "list" });
+  const { confirm, dialog } = useConfirm();
 
   function refresh() {
     setTests(getCustomTests());
@@ -59,6 +61,7 @@ export function CustomTestsClient() {
 
   return (
     <div className="wrap" style={{ paddingTop: 30, paddingBottom: 60 }}>
+      {dialog}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
         <div>
           <span className="eyebrow">CUSTOM TESTS</span>
@@ -102,8 +105,14 @@ export function CustomTestsClient() {
                   </button>
                   <button
                     className="btn"
-                    onClick={() => {
-                      if (window.confirm(`Delete "${t.title}"? This can't be undone.`)) {
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: "Delete this test?",
+                        message: `"${t.title}" will be removed. This can't be undone.`,
+                        confirmLabel: "Delete",
+                        tone: "danger",
+                      });
+                      if (ok) {
                         deleteCustomTest(t.id!);
                         refresh();
                       }

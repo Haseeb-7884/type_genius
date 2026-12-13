@@ -1,0 +1,438 @@
+/*
+ * Shared account pieces used by BOTH dashboards (admin and member): the round
+ * profile photo, the highlighted profile block at the bottom of each sidebar,
+ * and the Profile / Change password cards. Colours come from custom
+ * properties that each shell maps to its own tokens (.admin-sidebar,
+ * .ud-sidebar, .admin-shell, .ud-shell below), so one stylesheet serves a dark
+ * navy sidebar and a light one, in light and dark mode.
+ */
+
+/* ─── Round profile photo ──────────────────────────────────────────────── */
+
+.acct-avatar {
+  --sz: 44px;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 999px;
+}
+
+.acct-avatar-face {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-size: calc(var(--sz) * 0.38);
+  line-height: 1;
+}
+
+.acct-avatar-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The small camera badge that opens the file picker. */
+.acct-avatar-cam {
+  --cam: max(22px, calc(var(--sz) * 0.4));
+  position: absolute;
+  right: calc(var(--cam) * -0.18);
+  bottom: calc(var(--cam) * -0.18);
+  width: var(--cam);
+  height: var(--cam);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--acct-ring, #fff);
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.acct-avatar-cam svg {
+  width: 56%;
+  height: 56%;
+}
+
+.acct-avatar-cam:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: scale(1.06);
+}
+
+.acct-avatar-cam:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.acct-avatar-cam:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.acct-avatar-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.acct-avatar-busy::after {
+  content: "";
+  width: 40%;
+  height: 40%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: acct-spin 0.7s linear infinite;
+}
+
+@keyframes acct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acct-avatar-busy::after {
+    animation-duration: 2s;
+  }
+}
+
+/* ─── Profile block at the bottom of a sidebar (neutral, flat) ─────────── */
+
+.admin-sidebar {
+  --sbp-bg: rgba(255, 255, 255, 0.035);
+  --sbp-border: rgba(255, 255, 255, 0.08);
+  --sbp-name: #f1f5f9;
+  --sbp-link: #94a3b8;
+  --sbp-link-hover: #fff;
+  --sbp-extra: #c9d3e6;
+  --sbp-extra-hover: rgba(255, 255, 255, 0.07);
+  --sbp-error: #fda4af;
+  --sbp-btn-bg: transparent;
+  --sbp-btn-bg-hover: rgba(255, 255, 255, 0.07);
+  --sbp-btn-border: rgba(255, 255, 255, 0.14);
+  --sbp-btn-border-hover: rgba(255, 255, 255, 0.26);
+  --sbp-btn-text: #d5dcea;
+  --sbp-btn-text-hover: #fff;
+  --sbp-cam-bg: #e2e8f0;
+  --sbp-cam-fg: #0b1426;
+  --acct-ring: #0f192b;
+}
+
+.ud-sidebar {
+  --sbp-bg: var(--ud-bg);
+  --sbp-border: var(--ud-border);
+  --sbp-name: var(--ud-text);
+  --sbp-link: var(--ud-muted);
+  --sbp-link-hover: var(--ud-text);
+  --sbp-extra: var(--ud-text);
+  --sbp-extra-hover: var(--ud-border-soft);
+  --sbp-error: var(--bad-text, #b42318);
+  --sbp-btn-bg: var(--ud-card);
+  --sbp-btn-bg-hover: var(--ud-card);
+  --sbp-btn-border: var(--ud-border);
+  --sbp-btn-border-hover: var(--ud-muted);
+  --sbp-btn-text: var(--ud-text);
+  --sbp-btn-text-hover: var(--ud-text);
+  --sbp-cam-bg: var(--ud-text);
+  --sbp-cam-fg: var(--ud-card);
+  --acct-ring: var(--ud-bg);
+}
+
+.sbp {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--sbp-border);
+  border-radius: 12px;
+  background: var(--sbp-bg);
+}
+
+.sbp .acct-avatar-cam {
+  background: var(--sbp-cam-bg);
+  color: var(--sbp-cam-fg);
+}
+
+.sbp .acct-avatar-cam:hover:not(:disabled) {
+  background: var(--sbp-cam-bg);
+  filter: brightness(0.92);
+}
+
+.sbp-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sbp-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sbp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sbp-name);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sbp-edit {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sbp-link);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.sbp-edit:hover {
+  color: var(--sbp-link-hover);
+}
+
+.sbp-edit:focus-visible,
+.sbp-back:focus-visible,
+.sbp-extra:focus-visible,
+.sbp-avatar-link:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.sbp-status {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--sbp-error);
+}
+
+.sbp-extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: var(--sbp-extra);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sbp-extra:hover {
+  background: var(--sbp-extra-hover);
+}
+
+.sbp-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  border: 1px solid var(--sbp-btn-border);
+  border-radius: 9px;
+  background: var(--sbp-btn-bg);
+  color: var(--sbp-btn-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sbp-back svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.sbp-back:hover {
+  border-color: var(--sbp-btn-border-hover);
+  background: var(--sbp-btn-bg-hover);
+  color: var(--sbp-btn-text-hover);
+}
+
+.sbp-avatar-link {
+  display: block;
+  border-radius: 999px;
+}
+
+/* Collapsed rail: only the round photo and square icon buttons. */
+.sbp.is-collapsed {
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.sbp.is-collapsed .sbp-text,
+.sbp.is-collapsed .sbp-back span,
+.sbp.is-collapsed .sbp-extra span,
+.sbp.is-collapsed .sbp-status {
+  display: none;
+}
+
+.sbp.is-collapsed .sbp-back,
+.sbp.is-collapsed .sbp-extra {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* ─── Profile / Change password cards ──────────────────────────────────── */
+
+.admin-shell {
+  --acct-card: var(--admin-card);
+  --acct-border: var(--admin-border);
+  --acct-soft: var(--admin-border-soft);
+  --acct-text: var(--admin-text);
+  --acct-muted: var(--admin-muted);
+}
+
+.ud-shell {
+  --acct-card: var(--ud-card);
+  --acct-border: var(--ud-border);
+  --acct-soft: var(--ud-border-soft);
+  --acct-text: var(--ud-text);
+  --acct-muted: var(--ud-muted);
+}
+
+.acct-stack {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.acct-card {
+  padding: 24px;
+  border: 1px solid var(--acct-border);
+  border-radius: 14px;
+  background: var(--acct-card);
+  color: var(--acct-text);
+  scroll-margin-top: 16px;
+}
+
+.acct-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.acct-card-sub {
+  margin: 0 0 20px;
+  color: var(--acct-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.acct-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--acct-border);
+}
+
+.acct-profile-side {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.acct-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acct-help {
+  margin: 0;
+  color: var(--acct-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.acct-form {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+}
+
+.acct-readonly {
+  display: grid;
+  gap: 6px;
+}
+
+.acct-readonly-value {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--acct-border);
+  border-radius: 10px;
+  background: var(--acct-soft);
+  color: var(--acct-muted);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-message {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.acct-message.is-error {
+  color: var(--bad-text, #b42318);
+  background: color-mix(in srgb, var(--bad, #dc2626) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad, #dc2626) 32%, transparent);
+}
+
+.acct-message.is-ok {
+  color: var(--good-text, #067647);
+  background: color-mix(in srgb, var(--good, #16a34a) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--good, #16a34a) 32%, transparent);
+}
+
+.acct-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .acct-card {
+    padding: 18px;
+  }
+
+  .acct-profile-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

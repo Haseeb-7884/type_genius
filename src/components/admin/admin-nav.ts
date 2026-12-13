@@ -7,6 +7,8 @@ import {
   AwardIcon,
   GamepadIcon,
   ClockIcon,
+  PenIcon,
+  ChartIcon,
   type IconProps,
 } from "./icons";
 import { ROADMAP_GROUPS, type RoadmapGroup, type RoadmapItem } from "@/lib/roadmap";
@@ -32,23 +34,37 @@ export type AdminRoadmapGroup = RoadmapGroup;
 // profiles, results, custom_tests, certificates, game_stats. "Roadmap"
 // is also a real page (src/app/admin/roadmap/page.tsx) — it just renders
 // ADMIN_ROADMAP_GROUPS below instead of live data, which is what keeps
-// the sidebar itself short (7 rows, never scrolls) no matter how long
+// the sidebar itself short (10 rows, never scrolls) no matter how long
 // the plan gets.
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
-    label: "Phase 1 · Foundation",
+    label: "Dashboard",
     items: [
       { href: "/admin", label: "Overview", icon: GridIcon },
+      { href: "/admin/analytics", label: "Analytics", icon: ChartIcon },
+    ],
+  },
+  {
+    label: "Community",
+    items: [
       { href: "/admin/users", label: "Users", icon: UsersIcon },
       { href: "/admin/results", label: "Typing Results", icon: ActivityIcon },
-      { href: "/admin/custom-tests", label: "Custom Tests", icon: FileTextIcon },
       { href: "/admin/certificates", label: "Certificates", icon: AwardIcon },
+      { href: "/admin/custom-tests", label: "Custom Tests", icon: FileTextIcon },
       { href: "/admin/games", label: "Game Stats", icon: GamepadIcon },
     ],
   },
   {
-    label: "Resources",
-    items: [{ href: "/admin/roadmap", label: "Roadmap", icon: ClockIcon }],
+    label: "Content",
+    items: [
+      { href: "/admin/blog", label: "Blogs", icon: PenIcon },
+    ],
+  },
+  {
+    label: "Site",
+    items: [
+      { href: "/admin/roadmap", label: "Roadmap", icon: ClockIcon },
+    ],
   },
 ];
 

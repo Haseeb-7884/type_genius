@@ -26,6 +26,7 @@ export const dynamic = "force-static";
 const DISCOVERED_PRIORITY: Record<string, number> = {
   "/": 1,
   "/test": 0.9,
+  "/blog": 0.7,
   ...Object.fromEntries(GUIDES.map((g) => [g.href, g.priority])),
 };
 const DEFAULT_PRIORITY = 0.6;

@@ -7,34 +7,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AdminThemeSwitch } from "./admin-theme-switch";
 import { ADMIN_NAV_GROUPS } from "./admin-nav";
-import { MenuIcon, LogOutIcon, ExternalLinkIcon, PanelLeftIcon } from "./icons";
-import type { UserRole } from "@/lib/types";
+import { MenuIcon, LogOutIcon, ExternalLinkIcon, PanelLeftIcon, SearchIcon, PulseIcon, FolderIcon } from "./icons";
+import { AdminAccountMenu } from "./admin-account-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { SidebarProfile } from "@/components/account/sidebar-profile";
+import { friendlyName } from "@/lib/account/avatar";
 
 interface AdminShellProps {
   adminName: string;
   adminEmail: string;
-  adminRole: UserRole;
+  /** The admin's profile picture address (already checked), or null for initials. */
+  adminAvatarUrl: string | null;
   children: ReactNode;
-}
-
-// 'admin' is the only elevated role that exists today, and per how this
-// account is actually used (the one account that manages the whole
-// platform) "Super Admin" is the honest label for it — not "Admin", which
-// would undersell it. Revisit this map once a real admin/superadmin tier
-// split lands (see require-admin.ts's AdminContext comment) so a plain
-// admin doesn't also read as "Super Admin".
-const ROLE_LABELS: Record<UserRole, string> = {
-  admin: "Super Admin",
-  user: "User",
-};
-
-function getInitials(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "A";
-  if (trimmed.includes("@")) return trimmed.slice(0, 1).toUpperCase();
-  const parts = trimmed.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1)).toUpperCase();
 }
 
 /**
@@ -44,7 +28,10 @@ function getInitials(name: string): string {
  * desktop dashboard app. Every current and future /admin/* page renders
  * inside {children} and only needs to worry about its own content.
  */
-export function AdminShell({ adminName, adminEmail, adminRole, children }: AdminShellProps) {
+export function AdminShell({ adminName, adminEmail, adminAvatarUrl, children }: AdminShellProps) {
+  // An account with no display name falls back to its email, which would show
+  // the same address twice (name row + email row). Show the part before "@".
+  const shownName = friendlyName(adminName);
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -121,10 +108,13 @@ export function AdminShell({ adminName, adminEmail, adminRole, children }: Admin
         </nav>
 
         <div className="admin-sidebar-footer">
-          <Link href="/" className="admin-nav-link" title="Back to site">
-            <ExternalLinkIcon aria-hidden />
-            <span>Back to site</span>
-          </Link>
+          <SidebarProfile
+            name={shownName}
+            fallbackAvatar={adminAvatarUrl}
+            profileHref="/admin/profile"
+            profileActive={pathname.startsWith("/admin/profile")}
+            collapsed={collapsed}
+          />
         </div>
       </aside>
 
@@ -150,22 +140,48 @@ export function AdminShell({ adminName, adminEmail, adminRole, children }: Admin
             <PanelLeftIcon aria-hidden />
           </button>
 
+          {/* Plain GET form: works without JS and lands on the Users list
+              filtered by name or email. */}
+          <form className="admin-search" action="/admin/users" method="get" role="search">
+            <SearchIcon aria-hidden width={16} height={16} />
+            <input type="search" name="q" placeholder="Search users by name or email" aria-label="Search users" />
+          </form>
+
           <div className="admin-topbar-spacer" />
+
+          <Link
+            href="/admin/assets"
+            className={`admin-topbar-link${pathname.startsWith("/admin/assets") ? " is-active" : ""}`}
+            title="Asset Management: Cloudinary and Supabase"
+            aria-current={pathname.startsWith("/admin/assets") ? "page" : undefined}
+          >
+            <FolderIcon aria-hidden width={16} height={16} />
+            <span>Asset Management</span>
+          </Link>
+          <Link
+            href="/admin/health"
+            className={`admin-topbar-link${pathname.startsWith("/admin/health") ? " is-active" : ""}`}
+            title="Site Health"
+            aria-current={pathname.startsWith("/admin/health") ? "page" : undefined}
+          >
+            <PulseIcon aria-hidden width={16} height={16} />
+            <span>Site Health</span>
+          </Link>
+          <Link href="/" className="admin-topbar-link admin-topbar-site" title="View the public site">
+            <ExternalLinkIcon aria-hidden width={16} height={16} />
+            <span>View site</span>
+          </Link>
+
+          <NotificationBell />
 
           <AdminThemeSwitch />
 
-          <div className="admin-account">
-            <span className="admin-avatar" aria-hidden>
-              {getInitials(adminName)}
-            </span>
-            <div className="admin-account-text">
-              <div className="admin-account-name-row">
-                <span className="admin-account-name">{adminName}</span>
-                <span className="admin-badge admin-role-badge">{ROLE_LABELS[adminRole]}</span>
-              </div>
-              <div className="admin-account-email">{adminEmail}</div>
-            </div>
-          </div>
+          <AdminAccountMenu
+            name={shownName}
+            email={adminEmail}
+            avatarUrl={adminAvatarUrl}
+            onSignOut={handleSignOut}
+          />
 
           <button
             type="button"

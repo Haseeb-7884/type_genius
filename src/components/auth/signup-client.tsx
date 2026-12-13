@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { GoogleButton } from "./google-button";
 import { AuthLayout } from "./auth-layout";
+import { AuthInput } from "./auth-input";
 import { trackEvent } from "@/lib/analytics";
 
 export function SignupClient() {
@@ -69,14 +70,14 @@ export function SignupClient() {
 
   if (confirmSent) {
     return (
-      <AuthLayout title="Check your email">
+      <AuthLayout title="Check your email" status="mail">
         <p className="auth-note">
           We sent a confirmation link to <strong>{email}</strong>. Click it to activate your
           account, then come back and sign in.
         </p>
-        <p className="auth-footnote">
-          <Link href="/login">Back to log in</Link>
-        </p>
+        <Link href="/login" className="tg-btn tg-btn-primary tg-btn-block auth-submit">
+          Back to log in
+        </Link>
       </AuthLayout>
     );
   }
@@ -85,7 +86,7 @@ export function SignupClient() {
     <AuthLayout
       tab="signup"
       title="Save your progress"
-      subtitle="Free, always. Your results on this device come with you."
+      subtitle="Free, always. Create an account to unlock your dashboard and stats."
     >
       <GoogleButton />
       <div className="auth-divider">
@@ -95,45 +96,41 @@ export function SignupClient() {
       </div>
 
       <form onSubmit={handleSubmit} className="auth-form">
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="signup-name">Name (optional)</label>
-          <input
-            id="signup-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="What should we call you?"
-            autoComplete="name"
-            className="auth-input"
-          />
-        </div>
+        <AuthInput
+          id="signup-name"
+          label="Name (optional)"
+          icon="user"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="What should we call you?"
+          autoComplete="name"
+        />
 
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="signup-email">Email</label>
-          <input
-            id="signup-email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="auth-input"
-          />
-        </div>
+        <AuthInput
+          id="signup-email"
+          label="Email"
+          icon="mail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="signup-password">Password</label>
-          <input
-            id="signup-password"
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="auth-input"
-          />
-          <span className="auth-hint">At least 6 characters.</span>
-        </div>
+        <AuthInput
+          id="signup-password"
+          label="Password"
+          icon="lock"
+          type="password"
+          required
+          minLength={6}
+          autoComplete="new-password"
+          placeholder="Create a password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          hint="At least 6 characters."
+        />
 
         {error && <p className="auth-error">{error}</p>}
 

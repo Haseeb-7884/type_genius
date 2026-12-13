@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 const FAQS = [
   {
     q: "Do I need an account?",
-    a: "No. Every feature — tests, practice, games, dashboard, certificates — works fully signed out, saved to this device automatically. Creating a free account additionally syncs everything across your devices and lets you join the public leaderboards.",
+    a: "No. Every feature — tests, practice, games, certificates — works fully signed out, saved to this device automatically. Creating a free account adds your own dashboard with your stats and personal bests, syncs everything across your devices and lets you join the public leaderboards.",
   },
   {
     q: "Where is my data stored?",

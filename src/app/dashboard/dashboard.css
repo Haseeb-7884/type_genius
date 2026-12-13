@@ -69,6 +69,10 @@
   --ud-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
   --ud-shadow: 0 2px 4px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
 
+  /* Sidebar logo block and top bar share one height so their bottom lines
+     meet in a single straight line across the screen. */
+  --ud-bar-h: 64px;
+
   position: fixed;
   inset: 0;
   display: flex;
@@ -107,7 +111,11 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 22px 20px;
+  height: var(--ud-bar-h);
+  flex-shrink: 0;
+  /* 28px = the nav list's 14px padding + the links' 14px, so the logo lines
+     up with the icons below it. */
+  padding: 0 28px;
   border-bottom: 1px solid var(--ud-border);
 }
 
@@ -150,21 +158,35 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ud-border) transparent;
 }
 
+/* Themed vertical scrollbar: a slim rounded brand-gradient thumb on a soft
+   rail. (Firefox gets the plain scrollbar-color version below.) */
 .ud-nav::-webkit-scrollbar {
-  width: 6px;
-}
-
-.ud-nav::-webkit-scrollbar-thumb {
-  background: var(--ud-border);
-  border-radius: 999px;
+  width: 10px;
 }
 
 .ud-nav::-webkit-scrollbar-track {
-  background: transparent;
+  margin: 8px 0;
+  border-radius: 999px;
+  background: var(--ud-border-soft);
+}
+
+.ud-nav::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3b82f6, #7c3aed) padding-box;
+}
+
+.ud-nav::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #2563eb, #6d28d9) padding-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .ud-nav {
+    scrollbar-width: thin;
+    scrollbar-color: #3b82f6 var(--ud-border-soft);
+  }
 }
 
 .ud-nav-group + .ud-nav-group {
@@ -235,12 +257,9 @@
 }
 
 .ud-sidebar-footer {
-  padding: 14px;
+  padding: 12px;
   border-top: 1px solid var(--ud-border);
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .ud-main {
@@ -252,12 +271,14 @@
 }
 
 .ud-topbar {
-  height: 64px;
+  height: var(--ud-bar-h);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 28px;
+  /* Same 32px side padding as .ud-content, so the menu button lines up with
+     the page title and Sign Out with the right edge of the cards. */
+  padding: 0 32px;
   border-bottom: 1px solid var(--ud-border);
   background: var(--ud-card);
 }
@@ -396,17 +417,86 @@
   white-space: nowrap;
 }
 
+/* Sign Out is red so it can't be mistaken for a navigation link. */
 .ud-signout-btn.btn {
-  border: 1px solid var(--ud-border);
-  background: var(--ud-card);
-  color: var(--ud-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 7px 10px;
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #fff;
   border-radius: 9px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .ud-signout-btn.btn:hover {
-  color: var(--bad-text);
-  border-color: var(--bad);
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #fff;
+}
+
+.ud-signout-btn.btn:focus-visible {
+  outline: 2px solid #fca5a5;
+  outline-offset: 2px;
+}
+
+/* "View website" and "Change password" in the top bar. */
+.ud-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--ud-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ud-topbar-link:hover {
+  background: var(--ud-border-soft);
+  color: var(--ud-text);
+}
+
+.ud-topbar-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1180px) {
+  .ud-topbar-link span {
+    display: none;
+  }
+}
+
+/* Phones: tighter bar, Sign Out shrinks to an icon, and the small avatar goes
+   on very narrow screens, so every control stays inside the screen. */
+@media (max-width: 640px) {
+  .ud-topbar {
+    gap: 8px;
+    padding: 0 16px;
+  }
+
+  .ud-topbar-link {
+    padding: 7px 8px;
+  }
+
+  .ud-signout-label {
+    display: none;
+  }
+
+  .ud-signout-btn.btn {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ud-account {
+    display: none;
+  }
 }
 
 .ud-content {
@@ -427,7 +517,8 @@
 
   .ud-sidebar.is-collapsed .ud-sidebar-brand {
     justify-content: center;
-    padding: 22px 0;
+    gap: 0;
+    padding: 0;
   }
 
   .ud-sidebar.is-collapsed .ud-sidebar-title,
